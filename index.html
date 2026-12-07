@@ -1,0 +1,1561 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>Open Source Field Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&display=swap">
+<style>
+/* Layout concept: a 21-slide presentation. Dark navy and gold for the opening, hardware and closing slides
+   (3D boards you can drag), soft tinted slides with one accent colour each for the rest.
+   Presenter tools: arrow keys, overview grid, laser pointer, timer, fullscreen. */
+:root{
+  --navy:#0B1F3A; --navy-2:#134276; --navy-accent:#6FDAE4; --gold:#D8B96E; --gold-line:rgba(216,185,110,.45);
+  --f-serif:'Playfair Display',Georgia,'Times New Roman',serif;
+  --f-head:'Montserrat','Segoe UI',Arial,sans-serif;
+  --f-body:'Open Sans','Segoe UI',Arial,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Consolas,'Courier New',monospace;
+  --bg:#F3F6FB; --card:#FFFFFF; --ink:#12233D; --muted:#566884; --line:#DCE4EF; --soft:#E9EFF8;
+  --teal:#0A8A96; --teal-ink:#0A6B75; --teal-soft:#DDF3F5;
+  --blue:#2A6BC4; --blue-ink:#1A55A0; --blue-soft:#E1ECFA;
+  --amber:#C9A24A; --amber-ink:#7C5E12; --amber-soft:#F7EFD8;
+  --green:#1B9A5B; --green-ink:#146C3B; --green-soft:#E0F3E8;
+  --coral:#D9644A; --coral-ink:#A63F2C; --coral-soft:#FBE8E3;
+  --on-teal:#FFFFFF; --bar-bg:rgba(243,246,251,.92);
+  --shadow:0 1px 2px rgba(18,35,61,.06),0 14px 34px rgba(18,35,61,.09);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D1624; --card:#152238; --ink:#E9EFF8; --muted:#9DB0C8; --line:#263650; --soft:#1B2B44;
+  --teal:#3EC6D2; --teal-ink:#5ED3DE; --teal-soft:#10333B;
+  --blue:#6BAAF2; --blue-ink:#9CC6F8; --blue-soft:#14294B;
+  --amber:#E3C77E; --amber-ink:#E8CF8A; --amber-soft:#2D2813;
+  --green:#4CCB84; --green-ink:#7EE0A5; --green-soft:#12301F;
+  --coral:#FF8A73; --coral-ink:#FF9C86; --coral-soft:#3A1F1A;
+  --on-teal:#06222A; --bar-bg:rgba(13,22,36,.92);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 14px 34px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1624; --card:#152238; --ink:#E9EFF8; --muted:#9DB0C8; --line:#263650; --soft:#1B2B44;
+  --teal:#3EC6D2; --teal-ink:#5ED3DE; --teal-soft:#10333B;
+  --blue:#6BAAF2; --blue-ink:#9CC6F8; --blue-soft:#14294B;
+  --amber:#E3C77E; --amber-ink:#E8CF8A; --amber-soft:#2D2813;
+  --green:#4CCB84; --green-ink:#7EE0A5; --green-soft:#12301F;
+  --coral:#FF8A73; --coral-ink:#FF9C86; --coral-soft:#3A1F1A;
+  --on-teal:#06222A; --bar-bg:rgba(13,22,36,.92);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 14px 34px rgba(0,0,0,.35); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--f-body)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--f-head);margin:0;line-height:1.12;letter-spacing:-.015em}
+p{margin:0}
+body.laser,body.laser *{cursor:none!important}
+
+/* deck + slides */
+.deck{position:relative;overflow:hidden;
+  margin-block:calc(-1*env(safe-area-inset-top,0px)) calc(-1*env(safe-area-inset-bottom,0px));
+  height:calc(100% + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px))}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;opacity:0;visibility:hidden;transform:translateX(4%);
+  transition:opacity .5s ease,transform .5s ease,visibility 0s linear .5s;background:var(--bg)}
+.slide.before{transform:translateX(-4%)}
+.slide.active{opacity:1;visibility:visible;transform:none;z-index:1;transition:opacity .5s ease,transform .5s ease,visibility 0s}
+.in{position:relative;z-index:1;max-width:1120px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:26px;
+  padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));
+  padding-top:calc(40px + env(safe-area-inset-top,0px));padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+h2{font-size:clamp(1.8rem,4vw,3rem);font-weight:800;max-width:19em;text-wrap:balance}
+.lead{font-size:clamp(1rem,1.6vw,1.15rem);color:var(--muted);max-width:42em}
+.fine{font-size:.85rem;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);min-width:0}
+
+/* tinted content slides */
+.slide[data-acc]{--acc:var(--teal);--acc-ink:var(--teal-ink);--acc-soft:var(--teal-soft)}
+.slide[data-acc="blue"]{--acc:var(--blue);--acc-ink:var(--blue-ink);--acc-soft:var(--blue-soft)}
+.slide[data-acc="gold"]{--acc:var(--amber);--acc-ink:var(--amber-ink);--acc-soft:var(--amber-soft)}
+.slide[data-acc="green"]{--acc:var(--green);--acc-ink:var(--green-ink);--acc-soft:var(--green-soft)}
+.slide[data-acc="coral"]{--acc:var(--coral);--acc-ink:var(--coral-ink);--acc-soft:var(--coral-soft)}
+.cs::before{content:"";position:absolute;right:-120px;top:-120px;width:480px;height:480px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,var(--acc-soft) 0%,transparent 68%);pointer-events:none}
+.cs::after{content:"";position:absolute;left:-30px;bottom:80px;width:260px;height:260px;pointer-events:none;opacity:.22;
+  background-image:radial-gradient(var(--acc) 1.8px,transparent 2px);background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(circle at 0 100%,#000 15%,transparent 70%);mask-image:radial-gradient(circle at 0 100%,#000 15%,transparent 70%)}
+.shape{position:absolute;pointer-events:none;z-index:0}
+.shape.ring1{right:6%;bottom:16%;width:150px;height:150px;border-radius:50%;border:3px solid var(--acc);opacity:.18;animation:drift 9s ease-in-out infinite}
+.shape.sq{left:5%;top:14%;width:56px;height:56px;border-radius:14px;background:var(--acc);opacity:.12;transform:rotate(18deg);animation:drift 11s ease-in-out infinite reverse}
+.shape.tri{right:14%;top:12%;width:0;height:0;border-left:26px solid transparent;border-right:26px solid transparent;border-bottom:46px solid var(--acc);opacity:.13;animation:drift 13s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-18px) rotate(calc(var(--r,0deg) + 8deg))}}
+.cs .tag{align-self:flex-start;display:inline-flex;align-items:center;gap:9px;background:var(--acc-soft);color:var(--acc-ink);padding:9px 16px;border-radius:99px;font:700 12.5px/1 var(--f-head);letter-spacing:.1em;text-transform:uppercase}
+.cs .tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.hl{color:var(--acc-ink);background:linear-gradient(transparent 68%,var(--acc-soft) 68%)}
+
+/* entrance animation */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:0s}
+.slide.active .rv{opacity:1;transform:none;transition-delay:calc(var(--i,0)*100ms + 150ms)}
+
+/* dark slides (team, title, hardware, thanks) */
+.dk{color:#fff;background:
+  radial-gradient(900px 520px at 10% -5%,rgba(111,218,228,.14),transparent 60%),
+  radial-gradient(800px 520px at 100% 105%,rgba(216,185,110,.13),transparent 55%),
+  linear-gradient(135deg,#091A32 0%,#0E2B50 100%)}
+.dk .tag{font:700 13px/1.5 var(--f-head);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);align-self:flex-start}
+.dk h2{color:#fff}
+.dk h2 .gd{color:var(--gold)}
+.dk .lead{color:rgba(255,255,255,.78)}
+.frame{position:absolute;inset:calc(14px + env(safe-area-inset-top,0px)) 0 calc(82px + env(safe-area-inset-bottom,0px)) 0;border:1px solid var(--gold-line);pointer-events:none}
+.frame::before,.frame::after{content:"";position:absolute;width:26px;height:26px;border:2px solid var(--gold)}
+.frame::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.frame::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+
+/* title slide */
+.s-title{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%)}
+.s-title canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.s-title .in{pointer-events:none}
+.s-title .in .btn{pointer-events:auto}
+.s-title h1{font-size:clamp(2.6rem,7.5vw,5.6rem);font-weight:800;letter-spacing:-.03em;max-width:9em;color:#fff}
+.s-title .lead{font-size:clamp(1.05rem,2vw,1.35rem)}
+.cycle{font:600 clamp(1.1rem,2.4vw,1.6rem) var(--f-head);color:#fff;display:flex;gap:.45em;align-items:baseline;flex-wrap:wrap}
+.words{display:inline-block;position:relative;height:1.35em;min-width:5.2em;overflow:hidden;vertical-align:bottom}
+.words b{position:absolute;left:0;top:0;opacity:0;color:var(--gold);animation:cyc 8s infinite}
+.words b:nth-child(2){animation-delay:2s}.words b:nth-child(3){animation-delay:4s}.words b:nth-child(4){animation-delay:6s}
+@keyframes cyc{0%{opacity:0;transform:translateY(70%)}4%,22%{opacity:1;transform:none}26%,100%{opacity:0;transform:translateY(-70%)}}
+.by{font:600 .95rem var(--f-head);color:rgba(255,255,255,.75);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.by i{width:36px;height:2px;background:var(--gold);display:inline-block}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--navy-accent);color:var(--navy);border:0;border-radius:10px;padding:14px 24px;font:700 1rem var(--f-head);transition:transform .15s}
+.btn:hover{transform:translateX(3px)}
+.btn.sm{padding:10px 18px;font-size:.9rem;border-radius:99px}
+.btn.gold{background:var(--gold)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.hint{font-size:.88rem;color:rgba(255,255,255,.6)}
+.orbit{position:absolute;right:max(3%,env(safe-area-inset-right,0px));top:50%;width:min(44vw,500px);aspect-ratio:1;transform:translateY(-50%);pointer-events:none}
+.orbit i{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(255,255,255,.24);animation:spin 46s linear infinite}
+.orbit i::after{content:"";position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--navy-accent);box-shadow:0 0 18px var(--navy-accent)}
+.orbit i:nth-child(2){inset:15%;border:1px solid rgba(111,218,228,.3);animation-duration:32s;animation-direction:reverse}
+.orbit i:nth-child(2)::after{background:var(--gold);box-shadow:0 0 18px var(--gold)}
+.orbit i:nth-child(3){inset:30%;animation-duration:22s}
+.orbit .core{position:absolute;inset:41%;border-radius:50%;background:radial-gradient(circle,rgba(111,218,228,.4),rgba(111,218,228,0) 70%);display:grid;place-items:center;color:#fff}
+.orbit .core svg{width:46%;height:46%}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:900px){.orbit{opacity:.35;width:min(80vw,420px);right:-10%}}
+
+/* team slide */
+.s-team .in{gap:24px;align-items:stretch}
+.aur{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:0;opacity:.55;animation:aur 18s ease-in-out infinite}
+.aur.a{width:420px;height:420px;left:-80px;top:10%;background:rgba(62,198,210,.35)}
+.aur.b{width:360px;height:360px;right:-60px;bottom:6%;background:rgba(216,185,110,.3);animation-delay:-6s}
+.aur.c{width:300px;height:300px;left:42%;top:-80px;background:rgba(42,107,196,.4);animation-delay:-11s}
+@keyframes aur{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,30px) scale(1.15)}}
+.th{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.th .tag{align-self:center}
+.s-team h2{font-family:var(--f-serif);font-weight:800;font-size:clamp(2.2rem,5.2vw,3.9rem);max-width:none}
+.s-team h2 span{color:var(--gold);font-style:italic}
+.proj{font:500 .95rem var(--f-head);color:rgba(255,255,255,.72);letter-spacing:.04em}
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.4vw,30px);max-width:1060px;margin:0 auto;width:100%}
+.plate{perspective:900px;min-width:0}
+.plate-in{position:relative;overflow:hidden;border-radius:22px;padding:clamp(22px,3.6vh,38px) 20px 26px;text-align:center;
+  background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.03));border:1px solid var(--gold-line);
+  box-shadow:0 24px 50px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18);
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease}
+.plate-in::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--go,0);transition:opacity .3s;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.2),transparent 60%)}
+.plate-in::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:36%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.13),transparent);transform:skewX(-18deg);
+  animation:sweep 7s ease-in-out infinite;animation-delay:calc(var(--i,0)*.7s)}
+@keyframes sweep{0%,55%{left:-60%}100%{left:140%}}
+.mono{position:relative;width:98px;height:98px;margin:0 auto 18px}
+.mono svg{width:100%;height:100%;display:block;overflow:visible}
+.mr{fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:50% 50%;
+  transition:stroke-dashoffset 1.7s cubic-bezier(.2,.7,.2,1) calc(var(--i,0)*120ms + 500ms)}
+.slide.active .mr{stroke-dashoffset:0}
+.md{fill:none;stroke:rgba(216,185,110,.45);stroke-width:1;stroke-dasharray:2 6;transform-origin:50% 50%;animation:spin 26s linear infinite}
+.mono span{position:absolute;inset:0;display:grid;place-items:center;font:800 1.9rem var(--f-serif);color:var(--gold);letter-spacing:.02em}
+.nm{font:700 clamp(1.2rem,2vw,1.65rem)/1.25 var(--f-serif);color:#fff;margin:0 0 14px;text-wrap:balance}
+.nm .w{display:inline-block;white-space:nowrap}
+.ch{display:inline-block;opacity:0;transform:translateY(.7em) rotateX(-80deg) scale(.8);transform-origin:50% 100%;
+  transition:opacity .5s ease,transform .7s cubic-bezier(.2,.9,.3,1.3);transition-delay:calc(var(--k,0)*32ms + var(--d,.8s))}
+.slide.active .ch{opacity:1;transform:none}
+.rule{display:block;height:2px;width:0;margin:0 auto 16px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  transition:width 1.1s ease calc(var(--i,0)*120ms + 1.2s)}
+.slide.active .rule{width:70%}
+.idc{display:inline-flex;gap:10px;align-items:center;font:600 .86rem var(--f-head);letter-spacing:.14em;color:var(--gold);border:1px solid var(--gold-line);padding:7px 15px;border-radius:99px;font-variant-numeric:tabular-nums}
+.idc small{font:600 .68rem var(--f-head);letter-spacing:.2em;color:rgba(255,255,255,.6)}
+.sup{display:flex;gap:clamp(20px,5vw,56px);justify-content:center;align-items:center;flex-wrap:wrap;border-top:1px solid var(--gold-line);padding-top:18px;text-align:center}
+.sup > div{min-width:0}
+.sup span{display:block;font:600 .75rem var(--f-head);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.62);margin-bottom:4px}
+.sup b{font:700 clamp(1.15rem,2vw,1.5rem) var(--f-serif);color:#fff}
+.sup i{width:7px;height:7px;background:var(--gold);transform:rotate(45deg);flex:none}
+@media (max-width:820px){.team{grid-template-columns:minmax(0,420px);justify-content:center}.s-team .in{justify-content:flex-start}.sup i{display:none}.mono{width:76px;height:76px;margin-bottom:12px}}
+
+/* agenda */
+.agenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.agenda > *{min-width:0}
+.ag{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);transition:transform .25s,border-color .25s}
+.ag:hover{transform:translateY(-6px);border-color:var(--c)}
+.ag .num{grid-row:span 2;font:800 3.2rem/1 var(--f-head);color:var(--c);min-width:1.1em}
+.ag h3{font-size:1.2rem}
+.ag p{color:var(--muted);font-size:.93rem}
+
+/* what is it */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}
+.split > *{min-width:0}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+.vsteps{display:grid;gap:0}
+.vs{display:grid;grid-template-columns:56px 1fr;gap:18px;padding-bottom:26px;position:relative}
+.vs:last-child{padding-bottom:0}
+.vs::before{content:"";position:absolute;left:27px;top:56px;bottom:0;width:2px;background:repeating-linear-gradient(var(--line) 0 6px,transparent 6px 12px)}
+.vs:last-child::before{display:none}
+.vs .n{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--c);color:#fff;box-shadow:0 8px 18px color-mix(in srgb,var(--c) 40%,transparent)}
+.vs .n svg{width:26px;height:26px}
+.vs h3{font-size:1.25rem;margin:4px 0 4px}
+.vs p{color:var(--muted);font-size:.98rem}
+.win{background:#0B1830;color:#DCE6F5;border-radius:16px;overflow:hidden;box-shadow:0 20px 44px rgba(11,24,48,.35);border:1px solid #20365A;min-width:0}
+.win-bar{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #20365A;font:500 12.5px/1.3 var(--f-mono);color:#8FA3C2;flex-wrap:wrap}
+.win-bar .dots{display:flex;gap:6px}
+.win-bar .dots i{width:11px;height:11px;border-radius:50%}
+.win-bar .dots i:nth-child(1){background:#FF6B6B}.win-bar .dots i:nth-child(2){background:#FFD166}.win-bar .dots i:nth-child(3){background:#5BD68A}
+.win-bar .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.switch{display:inline-flex;background:#14284A;border-radius:99px;padding:3px;gap:2px}
+.switch button{border:0;background:transparent;color:#9FB3D1;padding:6px 13px;border-radius:99px;font:600 12px var(--f-head)}
+.switch button[aria-pressed="true"]{background:var(--navy-accent);color:#0B1F3A}
+.code{margin:0;padding:14px 0;font:13px/1.75 var(--f-mono);overflow-x:auto;white-space:pre}
+.code .ln{display:block;padding:0 18px;min-width:max-content}
+.code .dim{color:#6F83A3}
+.tk-k{color:#7DD3FC}.tk-s{color:#A7E3A0}.tk-c{color:#7F93B3}.tk-f{color:#F4C77D}.tk-n{color:#F4A6A0}
+.win-foot{padding:11px 16px;border-top:1px solid #20365A;font:500 .88rem var(--f-body);color:#B6C6DF}
+.run{display:inline-flex;align-items:center;gap:8px;border:0;background:#5BD68A;color:#0B2A18;border-radius:99px;padding:6px 14px;font:700 12px var(--f-head)}
+.run.on{background:#FF8A73;color:#2d0f08}
+
+/* freedoms */
+.cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.cards4 > *{min-width:0}
+.fcard{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--shadow);transition:transform .25s}
+.fcard::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--c)}
+.fcard::after{content:"";position:absolute;right:-40px;bottom:-40px;width:140px;height:140px;border-radius:50%;background:var(--cs)}
+.fcard:hover{transform:translateY(-8px)}
+.fcard > *{position:relative;z-index:1}
+.fcard .ic{width:54px;height:54px;border-radius:16px;background:var(--cs);color:var(--ci);display:grid;place-items:center;margin-bottom:34px}
+.fcard .ic svg{width:27px;height:27px}
+.fcard .no{position:absolute;right:20px;top:22px;font:800 4.4rem/1 var(--f-head);color:transparent;-webkit-text-stroke:2px var(--c);opacity:.55}
+.fcard h3{font-size:1.25rem;margin-bottom:6px}
+.fcard p{color:var(--muted);font-size:.97rem;max-width:15em}
+
+/* git graph */
+.gitbox{padding:18px 18px 8px}
+.git{width:100%;height:auto;display:block;overflow:visible}
+.gp{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+.gp.track{stroke:var(--line);stroke-dashoffset:0}
+.gp.m{stroke:var(--teal)}.gp.b{stroke:var(--amber)}
+.git.run .gp.m{stroke-dashoffset:0;transition:stroke-dashoffset 1.5s ease}
+.git.run .gp.b{stroke-dashoffset:0;transition:stroke-dashoffset 1.3s ease .9s}
+.gc{opacity:0;transform:scale(.3);transform-box:fill-box;transform-origin:center;stroke:var(--card);stroke-width:3}
+.git.run .gc{opacity:1;transform:none;transition:opacity .4s ease var(--d),transform .5s cubic-bezier(.3,1.6,.5,1) var(--d)}
+.gt{font:700 12px var(--f-head);fill:var(--muted);opacity:0}
+.git.run .gt{opacity:1;transition:opacity .5s ease var(--d)}
+.gt.big{font-size:13px;fill:var(--ink)}
+.flow5{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.flow5 > *{min-width:0}
+.fs5{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.fs5 b{display:block;font:800 1rem var(--f-head);color:var(--acc-ink);margin-bottom:4px}
+.fs5 span{font-size:.9rem;color:var(--muted);line-height:1.45;display:block}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn2{display:inline-flex;align-items:center;gap:8px;background:var(--acc);color:#fff;border:0;border-radius:99px;padding:9px 18px;font:700 .85rem var(--f-head)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.stats > *{min-width:0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 22px;box-shadow:var(--shadow);text-align:center}
+.ring{position:relative;width:clamp(120px,14vw,168px);aspect-ratio:1;margin:0 auto 18px}
+.ring svg{width:100%;height:100%;display:block;overflow:visible}
+.ring .bg{fill:none;stroke:var(--soft);stroke-width:9}
+.ring .fg{fill:none;stroke:var(--c);stroke-width:9;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1.7s cubic-bezier(.2,.7,.2,1) .5s}
+.slide.active .ring .fg{stroke-dashoffset:var(--off,0)}
+.slide.active .ring.tick .fg{animation:tick 1.2s linear infinite;transition:none}
+@keyframes tick{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(1.5rem,2.7vw,2.3rem) var(--f-head);color:var(--ci);font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.97rem;display:block}
+
+/* timeline */
+.tline{position:relative;display:grid;grid-template-columns:1fr;gap:14px;padding-left:36px}
+.tline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:4px;border-radius:4px;background:linear-gradient(180deg,var(--teal),var(--blue),var(--amber));transform:scaleY(0);transform-origin:top;transition:transform 1.5s ease .3s}
+.slide.active .tline::before{transform:scaleY(1)}
+.tl{position:relative;min-width:0}
+.tl::before{content:"";position:absolute;left:-36px;top:18px;width:20px;height:20px;border-radius:50%;background:var(--c);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--c)}
+.tl .card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.tl b{display:block;font:800 1.8rem/1 var(--f-head);color:var(--ci);margin-bottom:8px}
+.tl p{color:var(--muted);font-size:.96rem}
+@media (min-width:1000px){
+  .tline{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;padding-left:0}
+  .tline::before{left:0;right:0;top:8px;bottom:auto;width:auto;height:4px;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--teal),var(--blue),var(--amber))}
+  .slide.active .tline::before{transform:scaleX(1)}
+  .tl{padding-top:38px}
+  .tl::before{left:0;top:0}
+}
+
+/* projects */
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.groups > *{min-width:0}
+.group{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .25s}
+.group:hover{transform:translateY(-6px)}
+.group::before{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--cs)}
+.group .gi{position:relative;width:46px;height:46px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center;margin-bottom:14px}
+.group .gi svg{width:23px;height:23px}
+.group h3{font-size:1rem;margin-bottom:12px;position:relative}
+.chips{display:flex;flex-wrap:wrap;gap:8px;position:relative}
+.chip{background:var(--cs);color:var(--ci);border-radius:999px;padding:7px 13px;font:700 .88rem var(--f-head)}
+.marq{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.marq-track{display:flex;gap:12px;width:max-content;animation:marq 40s linear infinite}
+.marq-track span{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:8px 18px;font:600 .9rem var(--f-head)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* licences */
+.spec{position:relative;margin:50px 34px 58px}
+.spec .bar{height:12px;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--blue))}
+.mark{position:absolute;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--card);border:5px solid var(--ink);padding:0;transition:transform .25s,background .25s,border-color .25s}
+.mark:hover{transform:translate(-50%,-50%) scale(1.2)}
+.mark[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);transform:translate(-50%,-50%) scale(1.35);box-shadow:0 0 0 6px var(--acc-soft)}
+.mark span{position:absolute;left:50%;transform:translateX(-50%);font:700 .95rem var(--f-head);white-space:nowrap;color:var(--ink)}
+.mark.up span{bottom:34px}.mark.dn span{top:34px}
+.ends{display:flex;justify-content:space-between;gap:14px;margin:-30px 34px 0;font-size:.88rem;color:var(--muted);flex-wrap:wrap}
+.ends b{font-family:var(--f-head);color:var(--ink)}
+.lic-card{display:grid;grid-template-columns:1.1fr 1.4fr;gap:22px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+.lic-card > *{min-width:0}
+@media (max-width:820px){.lic-card{grid-template-columns:1fr}}
+.badge{display:inline-block;font:700 11.5px/1 var(--f-head);letter-spacing:.1em;text-transform:uppercase;padding:7px 12px;border-radius:99px;margin-bottom:12px}
+.badge.p{background:var(--teal-soft);color:var(--teal-ink)}.badge.c{background:var(--blue-soft);color:var(--blue-ink)}
+.lc-main h3{font-size:1.9rem;margin-bottom:8px}
+.lc-main p{color:var(--muted);margin-bottom:10px}
+.lc-main small{color:var(--muted);font-size:.9rem}
+.lc-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+.fact{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:14px;font:600 .9rem/1.25 var(--f-head);min-width:0}
+.fact i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--muted)}
+.fact.y i{background:var(--green);color:#fff}
+.fact i svg{width:16px;height:16px}
+.fact small{display:block;font:500 .78rem var(--f-body);color:var(--muted);margin-top:2px}
+
+/* business + security */
+.bm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.bm > *{min-width:0}
+.bmc{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);transition:transform .25s}
+.bmc:hover{transform:translateY(-6px)}
+.bmc .bi{width:48px;height:48px;border-radius:14px;background:var(--cs);color:var(--ci);display:grid;place-items:center;margin-bottom:14px}
+.bmc .bi svg{width:24px;height:24px}
+.bmc h3{font-size:1.08rem;margin-bottom:6px}
+.bmc p{color:var(--muted);font-size:.93rem;margin-bottom:12px}
+.bmc .ex{display:inline-block;background:var(--cs);color:var(--ci);font:700 .78rem var(--f-head);padding:6px 11px;border-radius:99px}
+.sec4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.sec4 > *{min-width:0}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:start}
+.sc .si{grid-row:span 2;width:46px;height:46px;border-radius:14px;background:var(--cs);color:var(--ci);display:grid;place-items:center}
+.sc .si svg{width:24px;height:24px}
+.sc h3{font-size:1.08rem}
+.sc p{color:var(--muted);font-size:.93rem}
+.pills{display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:var(--acc-soft);color:var(--acc-ink);padding:9px 16px;border-radius:99px;font:700 .85rem var(--f-head)}
+
+/* hardware intro */
+.hwtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.hwtiles > *{min-width:0}
+.tile{position:relative;overflow:hidden;text-align:left;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:24px;display:grid;gap:10px;transition:transform .25s,border-color .25s}
+.tile:hover{transform:translateY(-8px);border-color:var(--gold)}
+.tile .tb{font:700 11.5px/1 var(--f-head);letter-spacing:.1em;text-transform:uppercase;padding:7px 12px;border-radius:99px;justify-self:start;background:var(--bc);color:#06222A}
+.tile h3{font-size:1.5rem;color:#fff}
+.tile p{color:rgba(255,255,255,.78);font-size:.96rem}
+.tile .go{margin-top:6px;font:700 .85rem var(--f-head);color:var(--gold)}
+.tile svg{width:100%;height:96px;display:block}
+
+/* 3D hardware */
+.hw-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:26px;align-items:start}
+@media (max-width:980px){.hw-grid{grid-template-columns:1fr}}
+.hw-info,.hw-viz{display:grid;gap:14px;align-content:start;min-width:0}
+.hw .in{gap:16px}
+.hw h2{font-size:clamp(1.7rem,3.4vw,2.6rem)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fx{border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);border-radius:14px;padding:11px 13px}
+.fx b{display:block;font:800 1.2rem/1.15 var(--f-head);color:var(--gold)}
+.fx span{font-size:.78rem;color:rgba(255,255,255,.7);line-height:1.3;display:block;margin-top:2px}
+.parts{display:flex;flex-wrap:wrap;gap:7px}
+.pbtn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:7px 13px;font:600 .8rem var(--f-head);transition:all .2s}
+.pbtn:hover{border-color:var(--navy-accent)}
+.pbtn[aria-pressed="true"]{background:var(--navy-accent);border-color:var(--navy-accent);color:#06222A}
+.pcard{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 16px;min-height:86px}
+.pcard b{display:block;font:700 1rem var(--f-head);color:var(--gold);margin-bottom:3px}
+.pcard span{font-size:.93rem;color:rgba(255,255,255,.85);line-height:1.5;display:block}
+.stage{position:relative;height:clamp(270px,42vh,410px);perspective:1300px;touch-action:none;cursor:grab;border-radius:22px;overflow:hidden;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(ellipse at 50% 90%,rgba(111,218,228,.2),transparent 62%),radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.06),transparent 60%),rgba(3,10,22,.5);border:1px solid rgba(255,255,255,.14)}
+.stage.drag{cursor:grabbing}
+.stage .dh{position:absolute;left:14px;bottom:10px;z-index:3;font:600 .75rem var(--f-head);letter-spacing:.06em;color:rgba(255,255,255,.62);pointer-events:none}
+.board3d{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform}
+.bx{position:absolute;transform-style:preserve-3d}
+.fc{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.bx.hl .fc::after{content:"";position:absolute;inset:0;background:rgba(111,218,228,.55);animation:hlp 1s ease-in-out infinite alternate}
+@keyframes hlp{from{opacity:.25}to{opacity:.95}}
+.bx.on .ft{background:#fff3c4!important}
+.shadow3d{position:absolute;border-radius:26px;background:rgba(0,0,0,.65);filter:blur(16px);transform:translateZ(-34px)}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,196,70,.95) 0,rgba(255,150,40,.45) 40%,transparent 70%);opacity:0;transition:opacity .15s;pointer-events:none}
+.glow.on{opacity:1}
+.silk{position:absolute;font:700 7px/1 var(--f-mono);color:rgba(255,255,255,.78);letter-spacing:.08em;white-space:nowrap}
+.silk.big{font-size:10px;color:#fff;left:0;right:0;top:0;bottom:0;display:grid;place-items:center;letter-spacing:.1em}
+.hwx{display:grid;gap:12px}
+.enc{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 16px}
+.enc-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.enc-top label{font:700 .8rem var(--f-head);color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
+.enc select{background:#0B1830;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 12px;font:500 .9rem var(--f-mono)}
+.enc code{font:700 .95rem var(--f-mono);color:var(--navy-accent);margin-left:auto}
+.bits{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px}
+.bf{flex:1 1 auto;border-radius:8px;padding:7px 8px;text-align:center;background:var(--fc);color:#06222A}
+.bf small{display:block;font:700 9.5px/1.2 var(--f-head);letter-spacing:.05em;opacity:.85;white-space:nowrap}
+.bf code{display:block;font:700 12.5px/1.4 var(--f-mono);margin:2px 0 0;color:#06222A;letter-spacing:.04em}
+.enc-note{font-size:.88rem;color:rgba(255,255,255,.78);margin-top:10px}
+.xp{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px 16px}
+.xp label{font:700 .8rem var(--f-head);color:var(--gold);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.xp input{flex:1;min-width:0;accent-color:var(--gold)}
+
+/* comparison */
+.split-bar{display:flex;height:64px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);background:var(--soft)}
+.seg{display:flex;align-items:center;gap:12px;padding:0 20px;width:0;overflow:hidden;color:#fff;transition:width 1.4s cubic-bezier(.2,.7,.2,1) .5s;white-space:nowrap}
+.seg.o{background:linear-gradient(90deg,#0A8A96,#1B9A5B)}
+.seg.c{background:#C4533A}
+.slide.active .seg{width:var(--w)}
+.seg b{font:800 2rem/1 var(--f-head)}
+.seg span{font:700 .85rem var(--f-head);overflow:hidden;text-overflow:ellipsis}
+.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(.82rem,1.5vw,1rem)}
+th,td{padding:clamp(7px,1.2vh,12px) clamp(8px,1.4vw,18px);text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+thead th{font:700 clamp(.85rem,1.6vw,1.1rem) var(--f-head);color:#fff;background:var(--navy)}
+thead th.o{background:#0A8A96;color:#fff}
+thead th.c{background:#C4533A;color:#fff}
+thead th:first-child{width:22%}
+tbody th{font:700 clamp(.82rem,1.5vw,1rem) var(--f-head);background:var(--soft);text-align:left}
+td.win{background:var(--green-soft)}
+td .m{display:inline-flex;align-items:center;gap:8px}
+td.win .m::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;background-color:var(--green);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E");background-size:70%;background-repeat:no-repeat;background-position:center}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:.85fr 1.15fr;gap:22px;align-items:start}
+.calc > *{min-width:0}
+@media (max-width:980px){.calc{grid-template-columns:1fr}}
+.field{padding:11px 0;border-top:1px solid var(--line)}
+.field:first-child{border-top:0;padding-top:0}
+.field .row{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:.95rem}
+.field output{font:700 13.5px/1.5 var(--f-mono);color:var(--acc-ink)}
+.field input{width:100%;margin-top:6px;accent-color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--soft);border-radius:12px;padding:12px 14px;min-width:0}
+.kpi span{display:block;font:600 11px/1.2 var(--f-head);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.kpi b{font:800 1.35rem/1.1 var(--f-head);letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.chart{width:100%;height:auto;display:block}
+.chart .ax{fill:var(--muted);font:11px var(--f-body)}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .l-c{fill:none;stroke:var(--coral);stroke-width:3;stroke-linejoin:round}
+.chart .l-o{fill:none;stroke:var(--teal);stroke-width:3;stroke-linejoin:round}
+.chart .d-c{fill:var(--coral)}.chart .d-o{fill:var(--teal)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font:600 12.5px var(--f-head);color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.be{margin-top:10px;font:700 .95rem var(--f-head);color:var(--acc-ink)}
+
+/* terminal */
+.term{background:#0A1426;border:1px solid #20365A;border-radius:16px;overflow:hidden;box-shadow:0 20px 44px rgba(11,24,48,.35);color:#D8E4F6;min-width:0}
+.term .win-bar{border-bottom-color:#20365A}
+.tout{height:clamp(220px,34vh,330px);overflow-y:auto;padding:14px 16px;font:13px/1.65 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+.tout .c{color:#7DD3FC}.tout .e{color:#FF9C86}.tout .g{color:#7EE0A5}.tout .d{color:#8FA3C2}
+.tin{display:flex;gap:10px;align-items:center;border-top:1px solid #20365A;padding:10px 16px;font:13px var(--f-mono)}
+.tin span{color:#7EE0A5;white-space:nowrap}
+.tin input{flex:1;min-width:0;background:transparent;border:0;color:#fff;font:13px var(--f-mono);outline:0}
+.tin:focus-within{background:rgba(111,218,228,.06)}
+.tcmds{display:flex;gap:8px;flex-wrap:wrap}
+.tc{background:var(--acc-soft);color:var(--acc-ink);border:0;border-radius:99px;padding:7px 14px;font:600 .8rem var(--f-mono)}
+
+/* conclusion + end */
+.big{font:800 clamp(1.7rem,4vw,3rem)/1.18 var(--f-head);letter-spacing:-.02em;max-width:19em;text-wrap:balance}
+.big em{font-style:normal;color:var(--acc-ink);background:linear-gradient(transparent 68%,var(--acc-soft) 68%)}
+.verbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.verbs > *{min-width:0}
+.verb{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--navy),var(--navy-2));color:#fff;border-radius:20px;padding:26px;border-top:5px solid var(--c);transition:transform .25s}
+.verb:hover{transform:translateY(-8px)}
+.verb::after{content:"";position:absolute;right:-34px;bottom:-34px;width:120px;height:120px;border-radius:50%;background:var(--c);opacity:.2}
+.verb .vi{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.1);color:var(--c);display:grid;place-items:center;margin-bottom:16px}
+.verb .vi svg{width:24px;height:24px}
+.verb b{display:block;font:800 1.5rem var(--f-head);margin-bottom:6px}
+.verb span{font-size:.95rem;opacity:.88;position:relative;z-index:1}
+.s-end .in{align-items:center;text-align:center}
+.s-end .tag{align-self:center}
+.s-end h2{font-family:var(--f-serif);font-size:clamp(2.6rem,7vw,5rem);max-width:none}
+.s-end h2 span{color:var(--gold);font-style:italic}
+.src{margin:0;padding:0;list-style:none;columns:2 300px;column-gap:32px;font-size:.9rem;text-align:left;max-width:860px;width:100%}
+.src li{margin-bottom:.55em;break-inside:avoid;color:rgba(255,255,255,.78)}
+.src a{color:var(--gold)}
+
+/* controls */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bar-bg);backdrop-filter:blur(8px);border-top:1px solid var(--line);
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.prog{position:absolute;left:0;right:0;top:-2px;height:3px;background:linear-gradient(90deg,var(--teal),var(--blue),var(--amber));transform-origin:left;transform:scaleX(0);transition:transform .5s ease}
+.bar-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.nb{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none;color:var(--ink)}
+.nb:hover:not([disabled]){border-color:var(--teal);color:var(--teal)}
+.nb[aria-pressed="true"]{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}
+.nb[disabled]{opacity:.35;cursor:default}
+.nb svg{width:18px;height:18px}
+.dots{flex:1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-width:0}
+.dot{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:var(--line);transition:all .25s}
+.dot:hover{background:var(--muted)}
+.dot[aria-current="true"]{background:var(--teal);width:26px;border-radius:99px}
+.count{font:600 .9rem var(--f-head);color:var(--muted);min-width:3.8em;text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:720px){.dots{display:none}.count{flex:1;text-align:center}.bar-in{gap:8px}.nb{width:38px;height:38px}}
+@media (pointer:coarse){#laserbtn{display:none}}
+.timer{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:30;background:rgba(7,15,28,.78);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:7px 16px;font:700 .9rem var(--f-mono);font-variant-numeric:tabular-nums;backdrop-filter:blur(6px)}
+#laser{position:fixed;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;pointer-events:none;z-index:90;
+  background:radial-gradient(circle,#ff3b30 0 28%,rgba(255,59,48,.4) 55%,transparent 72%);box-shadow:0 0 18px rgba(255,59,48,.8)}
+.ov{position:fixed;inset:0;z-index:80;background:rgba(7,15,28,.94);backdrop-filter:blur(10px);color:#fff;overflow:auto;
+  padding:calc(24px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+.ov-in{max-width:1120px;margin:0 auto}
+.ov-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.ov-top h2{font-size:1.6rem;color:#fff}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:18px 0}
+.ov-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px;text-align:left;color:#fff;display:grid;gap:4px;transition:transform .2s,border-color .2s}
+.ov-card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.ov-card[aria-current="true"]{border-color:var(--gold);background:rgba(216,185,110,.12)}
+.ov-card b{font:800 1.5rem/1 var(--f-head);color:var(--gold)}
+.ov-card span{font:600 .9rem/1.3 var(--f-head)}
+.keys{font-size:.88rem;color:rgba(255,255,255,.7)}
+.keys kbd{font:700 .8rem var(--f-mono);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:6px;padding:2px 7px;margin:0 2px}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}.ch{opacity:1;transform:none}.words b:first-child{opacity:1}.seg{width:var(--w)}.ring .fg{stroke-dashoffset:var(--off,0)}.tline::before{transform:none}.mr{stroke-dashoffset:0}.rule{width:70%}.gp{stroke-dashoffset:0}.gc,.gt{opacity:1;transform:none}}
+</style>
+
+<div class="deck" id="deck">
+
+  <!-- 1 Team -->
+  <section class="slide dk s-team active" aria-label="Our team">
+    <span class="aur a" aria-hidden="true"></span><span class="aur b" aria-hidden="true"></span><span class="aur c" aria-hidden="true"></span>
+    <div class="in">
+      <div class="frame" aria-hidden="true"></div>
+      <div class="th">
+        <div class="tag rv" style="--i:0">Introduction of Computer Science and Programming</div>
+        <h2 class="rv" style="--i:1">Meet the <span>Team</span></h2>
+        <p class="proj rv" style="--i:2">Project: Open Source Solutions</p>
+      </div>
+      <div class="team">
+        <article class="plate rv" style="--i:3">
+          <div class="plate-in" style="--i:3">
+            <div class="mono"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="md" cx="50" cy="50" r="49"/><circle class="mr" cx="50" cy="50" r="43" pathLength="100"/></svg><span>YM</span></div>
+            <h3 class="nm" data-t="Youssef Nagm El-Din Mahmoud" style="--d:.9s"></h3>
+            <i class="rule" aria-hidden="true"></i>
+            <span class="idc"><small>ID</small><span class="idn" data-t="261050068" style="--d:1.9s"></span></span>
+          </div>
+        </article>
+        <article class="plate rv" style="--i:4">
+          <div class="plate-in" style="--i:4">
+            <div class="mono"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="md" cx="50" cy="50" r="49"/><circle class="mr" cx="50" cy="50" r="43" pathLength="100"/></svg><span>HR</span></div>
+            <h3 class="nm" data-t="Hamza Ahmed Ramadan" style="--d:1.15s"></h3>
+            <i class="rule" aria-hidden="true"></i>
+            <span class="idc"><small>ID</small><span class="idn" data-t="261050507" style="--d:2.15s"></span></span>
+          </div>
+        </article>
+        <article class="plate rv" style="--i:5">
+          <div class="plate-in" style="--i:5">
+            <div class="mono"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="md" cx="50" cy="50" r="49"/><circle class="mr" cx="50" cy="50" r="43" pathLength="100"/></svg><span>OR</span></div>
+            <h3 class="nm" data-t="Omar Mahmoud Radi" style="--d:1.4s"></h3>
+            <i class="rule" aria-hidden="true"></i>
+            <span class="idc"><small>ID</small><span class="idn" data-t="261050236" style="--d:2.4s"></span></span>
+          </div>
+        </article>
+      </div>
+      <div class="sup rv" style="--i:6">
+        <div><span>Course instructor</span><b>Dr. Noha</b></div>
+        <i aria-hidden="true"></i>
+        <div><span>Teaching assistant</span><b>Eng. Hazem</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 Title -->
+  <section class="slide dk s-title" aria-label="Title">
+    <canvas id="net" aria-hidden="true"></canvas>
+    <div class="orbit" aria-hidden="true"><i></i><i></i><i></i><div class="core"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M14 4l-4 16"/></svg></div></div>
+    <div class="in">
+      <div class="tag rv" style="--i:0">Research presentation</div>
+      <h1 class="rv" style="--i:1">Open Source Solutions</h1>
+      <p class="lead rv" style="--i:2">Software and hardware: what open source is, why it matters, and how it compares with closed source.</p>
+      <p class="cycle rv" style="--i:3">Technology you can <span class="words" aria-hidden="true"><b>read</b><b>change</b><b>share</b><b>trust</b></span></p>
+      <div class="by rv" style="--i:4"><i></i>Introduction of Computer Science and Programming</div>
+      <div class="rv" style="--i:5;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+        <button class="btn" type="button" data-next>Start <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <span class="hint">Arrow keys, swipe or the buttons below. Press G for all slides.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Agenda -->
+  <section class="slide cs" data-acc="teal" aria-label="What we will cover">
+    <span class="shape ring1" aria-hidden="true"></span><span class="shape sq" aria-hidden="true" style="--r:18deg"></span>
+    <div class="in">
+      <div class="tag rv" style="--i:0">Agenda</div>
+      <h2 class="rv" style="--i:1">What we will <span class="hl">cover.</span></h2>
+      <div class="agenda">
+        <button class="ag rv" type="button" data-go="4" style="--i:2;--c:var(--teal)"><span class="num">1</span><h3>The basics</h3><p>Definition, freedoms, how people collaborate</p></button>
+        <button class="ag rv" type="button" data-go="7" style="--i:3;--c:var(--blue)"><span class="num">2</span><h3>Impact</h3><p>Numbers, history and projects you use</p></button>
+        <button class="ag rv" type="button" data-go="10" style="--i:4;--c:var(--amber)"><span class="num">3</span><h3>Licences and money</h3><p>Rules, business models, security</p></button>
+        <button class="ag rv" type="button" data-go="13" style="--i:5;--c:var(--green)"><span class="num">4</span><h3>Open hardware</h3><p>Arduino, Raspberry Pi and RISC-V in 3D</p></button>
+        <button class="ag rv" type="button" data-go="17" style="--i:6;--c:var(--coral)"><span class="num">5</span><h3>Compare and calculate</h3><p>Open vs closed, and a cost model</p></button>
+        <button class="ag rv" type="button" data-go="19" style="--i:7;--c:var(--teal)"><span class="num">6</span><h3>Try it live</h3><p>A terminal you can type into</p></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 What is it -->
+  <section class="slide cs" data-acc="teal" aria-label="What is open source">
+    <span class="shape ring1" aria-hidden="true"></span><span class="shape sq" aria-hidden="true" style="--r:18deg"></span>
+    <div class="in">
+      <div class="tag rv" style="--i:0">The basics</div>
+      <h2 class="rv" style="--i:1">Open source is software whose code <span class="hl">anyone can read, use and improve.</span></h2>
+      <div class="split">
+        <div class="vsteps">
+          <div class="vs rv" style="--i:2;--c:var(--teal)"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M14 4l-4 16"/></svg></div><div><h3>Write</h3><p>Developers write source code that people can read.</p></div></div>
+          <div class="vs rv" style="--i:3;--c:var(--blue)"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div><div><h3>Publish</h3><p>The code is released publicly under an open licence.</p></div></div>
+          <div class="vs rv" style="--i:4;--c:var(--amber)"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4c2 .8 3.2 2.8 3.2 5.6"/></svg></div><div><h3>Collaborate</h3><p>People use it, fix it, improve it and share it back.</p></div></div>
+        </div>
+        <div class="win rv" style="--i:5">
+          <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="grow" id="peek-file">program.bin</span>
+            <span class="switch" role="group" aria-label="What you receive"><button type="button" data-view="closed" aria-pressed="true">Closed</button><button type="button" data-view="open" aria-pressed="false">Open</button></span></div>
+          <pre class="code" id="peek-code" aria-live="polite"></pre>
+          <div class="win-foot" id="peek-note"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 Freedoms -->
+  <section class="slide cs" data-acc="blue" aria-label="The four freedoms">
+    <span class="shape tri" aria-hidden="true"></span><span class="shape ring1" aria-hidden="true"></span>
+    <div class="in">
+      <div class="tag rv" style="--i:0">The idea</div>
+      <h2 class="rv" style="--i:1">Four <span class="hl">freedoms</span> define it.</h2>
+      <div class="cards4">
+        <div class="fcard rv" style="--i:2;--c:var(--teal);--ci:var(--teal-ink);--cs:var(--teal-soft)"><span class="no">0</span><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5l12 7.5-12 7.5z"/></svg></div><h3>Run</h3><p>Use the program for any purpose.</p></div>
+        <div class="fcard rv" style="--i:3;--c:var(--blue);--ci:var(--blue-ink);--cs:var(--blue-soft)"><span class="no">1</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></div><h3>Study and change</h3><p>See how it works and adapt it.</p></div>
+        <div class="fcard rv" style="--i:4;--c:var(--amber);--ci:var(--amber-ink);--cs:var(--amber-soft)"><span class="no">2</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/></svg></div><h3>Redistribute</h3><p>Share copies with other people.</p></div>
+        <div class="fcard rv" style="--i:5;--c:var(--green);--ci:var(--green-ink);--cs:var(--green-soft)"><span class="no">3</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div><h3>Share improvements</h3><p>Give your changes back to everyone.</p></div>
+      </div>
+      <p class="fine rv" style="--i:6">"Free" means freedom, not price. Source: Free Software Foundation.</p>
+    </div>
+  </section>
+
+  <!-- 6 Collaboration -->
+  <section class="slide cs" data-acc="green" aria-label="How people collaborate">
+    <span class="shape ring1" aria-hidden="true"></span><span class="shape sq" aria-hidden="true" style="--r:18deg"></span>
+    <div class="in">
+      <div class="tag rv" style="--i:0">How it works</div>
+      <h2 class="rv" style="--i:1">Anyone can propose a fix. <span class="hl">Maintainers decide what to merge.</span></h2>
+      <div class="panel gitbox rv" style="--i:2">
+        <svg class="git" id="git" viewBox="0 0 800 200" role="img" aria-label="Git history: a branch leaves main, receives three commits and is merged back through a pull request">
+          <path class="gp track" d="M30 150 H770"/>
+          <path class="gp m" pathLength="100" d="M30 150 H770"/>
+          <path class="gp b" pathLength="100" d="M200 150 C 236 150 244 70 290 70 H 470 C 516 70 524 150 560 150"/>
+          <circle class="gc" cx="70" cy="150" r="9" fill="var(--teal)" style="--d:.2s"/>
+          <circle class="gc" cx="140" cy="150" r="9" fill="var(--teal)" style="--d:.4s"/>
+          <circle class="gc" cx="200" cy="150" r="9" fill="var(--teal)" style="--d:.6s"/>
+          <circle class="gc" cx="310" cy="70" r="9" fill="var(--amber)" style="--d:1.3s"/>
+          <circle class="gc" cx="380" cy="70" r="9" fill="var(--amber)" style="--d:1.55s"/>
+          <circle class="gc" cx="450" cy="70" r="9" fill="var(--amber)" style="--d:1.8s"/>
+          <circle class="gc" cx="560" cy="150" r="12" fill="var(--green)" style="--d:2.4s"/>
+          <circle class="gc" cx="660" cy="150" r="9" fill="var(--teal)" style="--d:2.7s"/>
+          <circle class="gc" cx="735" cy="150" r="9" fill="var(--teal)" style="--d:2.9s"/>
+          <text class="gt" x="30" y="184" style="--d:.2s">main</text>
+          <text class="gt big" x="310" y="42" style="--d:1.3s">fix/empty-input</text>
+          <text class="gt big" x="486" y="108" style="--d:2.2s">Pull request</text>
+          <text class="gt big" x="536" y="184" style="--d:2.5s">Merged</text>
+        </svg>
+        <div class="tools"><button class="btn2" id="replay" type="button">Replay</button><span class="fine">Each dot is a commit: a saved step in the project's history.</span></div>
+      </div>
+      <div class="flow5">
+        <div class="fs5 rv" style="--i:3"><b>Fork</b><span>Copy the project to your account.</span></div>
+        <div class="fs5 rv" style="--i:4"><b>Branch</b><span>Work on your change separately.</span></div>
+        <div class="fs5 rv" style="--i:5"><b>Commit</b><span>Save small, clear steps.</span></div>
+        <div class="fs5 rv" style="--i:6"><b>Pull request</b><span>Ask the maintainers to review.</span></div>
+        <div class="fs5 rv" style="--i:7"><b>Merge</b><span>Approved work joins the project.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 Stats -->
+  <section class="slide cs" data-acc="gold" aria-label="Why it matters">
+    <span class="shape sq" aria-hidden="true" style="--r:18deg"></span><span class="shape tri" aria-hidden="true"></span>
+    <div class="in">
+      <div class="tag rv" style="--i:0">Impact</div>
+      <h2 class="rv" style="--i:1">It already runs <span class="hl">much of the digital world.</span></h2>
+      <div class="stats">
+        <div class="stat rv" style="--i:2;--c:var(--teal);--ci:var(--teal-ink);--off:0"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" pathLength="100"/></svg><b data-count="100" data-suffix="%">100%</b></div><span>of the world's TOP500 supercomputers run Linux</span></div>
+        <div class="stat rv" style="--i:3;--c:var(--blue);--ci:var(--blue-ink);--off:5"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" pathLength="100"/></svg><b data-count="95" data-suffix="%+">95%+</b></div><span>of audited commercial codebases contain open source</span></div>
+        <div class="stat rv" style="--i:4;--c:var(--amber);--ci:var(--amber-ink);--off:60"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" pathLength="100"/></svg><b data-count="40" data-suffix="%+">40%+</b></div><span>of all websites run on WordPress</span></div>
+        <div class="stat rv" style="--i:5;--c:var(--green);--ci:var(--green-ink)"><div class="ring tick"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" pathLength="100"/></svg><b>1/sec</b></div><span>a new developer joins GitHub</span></div>
+      </div>
+      <p class="fine rv" style="--i:6">Sources: Linux Foundation, Black Duck OSSRA, W3Techs, GitHub Octoverse 2025. Figures are rounded.</p>
+    </div>
+  </section>
+
+  <!-- 8 History -->
+  <section class="slide cs" data-acc="green" aria-label="History">
+    <span class="shape ring1" aria-hidden="true"></span><span class="shape sq" aria-hidden="true" style="--r:18deg"></span>
+    <div class="in">
+      <div class="tag rv" style="--i:0">History</div>
+      <h2 class="rv" style="--i:1">From a student's hobby kernel to the <span class="hl">default way to build software.</span></h2>
+      <div class="tline">
+        <div class="tl rv" style="--i:2;--c:var(--teal);--ci:var(--teal-ink)"><div class="card"><b>1983</b><p>GNU Project starts</p></div></div>
+        <div class="tl rv" style="--i:3;--c:var(--blue);--ci:var(--blue-ink)"><div class="card"><b>1991</b><p>Linux is announced</p></div></div>
+        <div class="tl rv" style="--i:4;--c:var(--amber);--ci:var(--amber-ink)"><div class="card"><b>1998</b><p>"Open source" becomes the name</p></div></div>
+        <div class="tl rv" style="--i:5;--c:var(--green);--ci:var(--green-ink)"><div class="card"><b>2005</b><p>Git and Arduino appear</p></div></div>
+        <div class="tl rv" style="--i:6;--c:var(--teal);--ci:var(--teal-ink)"><div class="card"><b>2012</b><p>Raspberry Pi goes on sale</p></div></div>
+        <div class="tl rv" style="--i:7;--c:var(--blue);--ci:var(--blue-ink)"><div class="card"><b>2018</b><p>Microsoft acquires GitHub</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 Projects -->
+  <section class="slide cs" data-acc="blue" aria-label="Well-known projects">
+    <span class="shape tri" aria-hidden="true"></span><span class="shape sq" aria-hidden="true" style="--r:18deg"></span>
+    <div class="in">
+      <div class="tag rv" style="--i:0">In everyday use</div>
+      <h2 class="rv" style="--i:1">You probably use open source <span class="hl">every day.</span></h2>
+      <div class="groups">
+        <div class="group rv" style="--i:2;--c:var(--teal);--ci:var(--teal-ink);--cs:var(--teal-soft)"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Operating systems</h3><div class="chips"><span class="chip">Linux</span><span class="chip">Android</span></div></div>
+        <div class="group rv" style="--i:3;--c:var(--blue);--ci:var(--blue-ink);--cs:var(--blue-soft)"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div><h3>Web</h3><div class="chips"><span class="chip">Firefox</span><span class="chip">Chromium</span><span class="chip">WordPress</span></div></div>
+        <div class="group rv" style="--i:4;--c:var(--amber);--ci:var(--amber-ink);--cs:var(--amber-soft)"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg></div><h3>Languages</h3><div class="chips"><span class="chip">Python</span><span class="chip">Rust</span></div></div>
+        <div class="group rv" style="--i:5;--c:var(--green);--ci:var(--green-ink);--cs:var(--green-soft)"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1-.5 8z"/></svg></div><h3>Tools and cloud</h3><div class="chips"><span class="chip">Git</span><span class="chip">Kubernetes</span><span class="chip">PostgreSQL</span></div></div>
+        <div class="group rv" style="--i:6;--c:var(--coral);--ci:var(--coral-ink);--cs:var(--coral-soft)"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg></div><h3>Office and media</h3><div class="chips"><span class="chip">LibreOffice</span><span class="chip">Blender</span><span class="chip">VLC</span></div></div>
+      </div>
+      <div class="marq rv" style="--i:7" aria-hidden="true"><div class="marq-track"><span>Linux</span><span>Android</span><span>Firefox</span><span>Chromium</span><span>WordPress</span><span>Python</span><span>Rust</span><span>Git</span><span>Kubernetes</span><span>PostgreSQL</span><span>LibreOffice</span><span>Blender</span><span>VLC</span></div></div>
+    </div>
+  </section>
+
+  <!-- 10 Licences -->
+  <section class="slide cs" data-acc="teal" aria-label="Licences">
+    <span class="shape ring1" aria-hidden="true"></span><span class="shape tri" aria-hidden="true"></span>
+    <div class="in">
+      <div class="tag rv" style="--i:0">Licences</div>
+      <h2 class="rv" style="--i:1">The licence <span class="hl">sets the rules.</span> Tap one.</h2>
+      <div class="rv" style="--i:2">
+        <div class="spec" role="group" aria-label="Choose a licence">
+          <div class="bar"></div>
+          <button class="mark dn" type="button" data-lic="mit" style="left:10%" aria-pressed="true"><span>MIT</span></button>
+          <button class="mark up" type="button" data-lic="apache" style="left:30%" aria-pressed="false"><span>Apache-2.0</span></button>
+          <button class="mark dn" type="button" data-lic="gpl" style="left:70%" aria-pressed="false"><span>GPL-3.0</span></button>
+          <button class="mark up" type="button" data-lic="agpl" style="left:90%" aria-pressed="false"><span>AGPL-3.0</span></button>
+        </div>
+        <div class="ends"><span><b>Permissive:</b> use it almost any way</span><span><b>Copyleft:</b> changes must stay open</span></div>
+      </div>
+      <div class="lic-card rv" style="--i:3" id="lic-card" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 11 Business -->
+  <section class="slide cs" data-acc="gold" aria-label="How open source makes money">
+    <span class="shape sq" aria-hidden="true" style="--r:18deg"></span><span class="shape ring1" aria-hidden="true"></span>
+    <div class="in">
+      <div class="tag rv" style="--i:0">Business models</div>
+      <h2 class="rv" style="--i:1">Free to use does not mean <span class="hl">no business.</span></h2>
+      <div class="bm">
+        <div class="bmc rv" style="--i:2;--ci:var(--teal-ink);--cs:var(--teal-soft)"><div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1M4 13h3v5H5a1 1 0 0 1-1-1zM20 13h-3v5h2a1 1 0 0 0 1-1z"/></svg></div><h3>Support and services</h3><p>Sell expert help, training and guaranteed updates.</p><span class="ex">Example: Red Hat</span></div>
+        <div class="bmc rv" style="--i:3;--ci:var(--blue-ink);--cs:var(--blue-soft)"><div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1-.5 8z"/></svg></div><h3>Hosting</h3><p>Run the software for people who prefer not to.</p><span class="ex">Example: WordPress.com</span></div>
+        <div class="bmc rv" style="--i:4;--ci:var(--amber-ink);--cs:var(--amber-soft)"><div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Open core</h3><p>The core is open, extra enterprise features are paid.</p><span class="ex">Example: GitLab</span></div>
+        <div class="bmc rv" style="--i:5;--ci:var(--green-ink);--cs:var(--green-soft)"><div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16M8 7v10M16 7v10"/></svg></div><h3>Dual licensing</h3><p>Free under a copyleft licence, or buy a commercial one.</p><span class="ex">Example: MySQL</span></div>
+        <div class="bmc rv" style="--i:6;--ci:var(--coral-ink);--cs:var(--coral-soft)"><div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div><h3>Donations and sponsors</h3><p>Users and companies pay developers to keep going.</p><span class="ex">Example: Blender</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 Security -->
+  <section class="slide cs" data-acc="blue" aria-label="Security and trust">
+    <span class="shape tri" aria-hidden="true"></span><span class="shape sq" aria-hidden="true" style="--r:18deg"></span>
+    <div class="in">
+      <div class="tag rv" style="--i:0">Security and trust</div>
+      <h2 class="rv" style="--i:1">Open code can be checked, so <span class="hl">problems get found.</span></h2>
+      <div class="sec4">
+        <div class="sc rv" style="--i:2;--ci:var(--teal-ink);--cs:var(--teal-soft)"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Anyone can audit</h3><p>Researchers and users read the code instead of trusting a promise.</p></div>
+        <div class="sc rv" style="--i:3;--ci:var(--green-ink);--cs:var(--green-soft)"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Fixes spread fast</h3><p>A patch released upstream reaches every project that uses it.</p></div>
+        <div class="sc rv" style="--i:4;--ci:var(--amber-ink);--cs:var(--amber-soft)"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></div><h3>Maintenance needs funding</h3><p>Log4Shell in 2021 showed how much depends on a few volunteers.</p></div>
+        <div class="sc rv" style="--i:5;--ci:var(--blue-ink);--cs:var(--blue-soft)"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></div><h3>Caught by reading</h3><p>In 2024 an engineer noticed odd slowdowns and uncovered the XZ Utils backdoor.</p></div>
+      </div>
+      <div class="pills rv" style="--i:6"><span class="pill">Keep dependencies updated</span><span class="pill">List what you use (SBOM)</span><span class="pill">Prefer active projects</span><span class="pill">Fund maintainers</span></div>
+    </div>
+  </section>
+
+  <!-- 13 Hardware intro -->
+  <section class="slide dk" aria-label="Open source hardware">
+    <div class="in">
+      <div class="tag rv" style="--i:0">Open source hardware</div>
+      <h2 class="rv" style="--i:1">Open source is not only software. <span class="gd">Hardware can be open too.</span></h2>
+      <p class="lead rv" style="--i:2">Open hardware publishes its design files, so anyone can study, build, change and sell it. These three show different levels of openness. Tap one to explore it in 3D.</p>
+      <div class="hwtiles">
+        <button class="tile rv" type="button" data-go="14" style="--i:3;--bc:#7EE0A5">
+          <svg viewBox="0 0 160 96" aria-hidden="true"><rect x="14" y="16" width="132" height="64" rx="6" fill="#0E7C89" stroke="#6FDAE4" stroke-width="2"/><rect x="2" y="26" width="26" height="22" fill="#AEB8C4"/><rect x="40" y="22" width="60" height="6" fill="#101318"/><rect x="60" y="64" width="44" height="6" fill="#101318"/><rect x="82" y="40" width="40" height="14" fill="#14171c" stroke="#B9C0CA"/><circle cx="52" cy="48" r="6" fill="#232b3a" stroke="#C8CFDA"/></svg>
+          <span class="tb">Open design</span><h3>Arduino</h3><p>Board designs and schematics are published for anyone to study and build on.</p><span class="go">Open 3D view →</span></button>
+        <button class="tile rv" type="button" data-go="15" style="--i:4;--bc:#E3C77E">
+          <svg viewBox="0 0 160 96" aria-hidden="true"><rect x="10" y="12" width="130" height="72" rx="8" fill="#1C8A4C" stroke="#7EE0A5" stroke-width="2"/><rect x="26" y="16" width="70" height="8" fill="#101318"/><rect x="48" y="40" width="26" height="26" fill="#BCC3CC"/><rect x="132" y="22" width="22" height="18" fill="#AEB7C3"/><rect x="132" y="46" width="22" height="18" fill="#AEB7C3"/><rect x="128" y="68" width="26" height="14" fill="#9CA7B5"/></svg>
+          <span class="tb">Partly open</span><h3>Raspberry Pi</h3><p>Runs open source software such as Linux, though the main processor is proprietary.</p><span class="go">Open 3D view →</span></button>
+        <button class="tile rv" type="button" data-go="16" style="--i:5;--bc:#6FDAE4">
+          <svg viewBox="0 0 160 96" aria-hidden="true"><rect x="38" y="6" width="84" height="84" rx="6" fill="#16604B" stroke="#D8B96E" stroke-width="2"/><rect x="58" y="26" width="44" height="44" rx="3" fill="#46556f"/><rect x="63" y="31" width="16" height="16" fill="#3EC6D2"/><rect x="81" y="31" width="16" height="16" fill="#6BAAF2"/><rect x="63" y="49" width="16" height="16" fill="#E3C77E"/><rect x="81" y="49" width="16" height="16" fill="#4CCB84"/></svg>
+          <span class="tb">Open standard</span><h3>RISC-V</h3><p>A free instruction set anyone may use to design a processor, with no royalties.</p><span class="go">Open 3D view →</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 Arduino -->
+  <section class="slide dk hw" data-hw="arduino" aria-label="Arduino in 3D">
+    <div class="in">
+      <div class="tag rv" style="--i:0">Open hardware · Arduino</div>
+      <h2 class="rv" style="--i:1">Arduino: a board you can <span class="gd">program in minutes.</span></h2>
+      <div class="hw-grid">
+        <div class="hw-info">
+          <p class="lead rv" style="--i:2">A small circuit board with a microcontroller. You write code on a computer, upload it over USB, and the board reads sensors and controls lights, motors and more.</p>
+          <div class="facts rv" style="--i:3"><div class="fx"><b>16 MHz</b><span>clock speed</span></div><div class="fx"><b>32 KB</b><span>program memory</span></div><div class="fx"><b>14 + 6</b><span>digital and analog pins</span></div></div>
+          <div class="parts rv" style="--i:4" role="group" aria-label="Board parts"></div>
+          <div class="pcard rv" style="--i:5" aria-live="polite"><b></b><span></span></div>
+        </div>
+        <div class="hw-viz">
+          <div class="stage rv" style="--i:3" data-noswipe><div class="board3d"></div><span class="dh">Drag to rotate · tap a part name</span></div>
+          <div class="win rv" style="--i:4">
+            <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="grow">blink.ino</span><button class="run" type="button" id="ard-run">Upload and run</button></div>
+<pre class="code"><span class="ln"><span class="tk-k">void</span> <span class="tk-f">setup</span>() {</span><span class="ln">  <span class="tk-f">pinMode</span>(<span class="tk-n">13</span>, OUTPUT);   <span class="tk-c">// LED on pin 13</span></span><span class="ln">}</span><span class="ln"> </span><span class="ln"><span class="tk-k">void</span> <span class="tk-f">loop</span>() {</span><span class="ln">  <span class="tk-f">digitalWrite</span>(<span class="tk-n">13</span>, HIGH);</span><span class="ln">  <span class="tk-f">delay</span>(<span class="tk-n">500</span>);</span><span class="ln">  <span class="tk-f">digitalWrite</span>(<span class="tk-n">13</span>, LOW);</span><span class="ln">  <span class="tk-f">delay</span>(<span class="tk-n">500</span>);</span><span class="ln">}</span></pre>
+            <div class="win-foot" id="ard-note">Press the button to run the sketch and watch the LED on the 3D board.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 Raspberry Pi -->
+  <section class="slide dk hw" data-hw="pi" aria-label="Raspberry Pi in 3D">
+    <div class="in">
+      <div class="tag rv" style="--i:0">Open software · Raspberry Pi</div>
+      <h2 class="rv" style="--i:1">Raspberry Pi: a small computer that <span class="gd">runs open source.</span></h2>
+      <div class="hw-grid">
+        <div class="hw-info">
+          <p class="lead rv" style="--i:2">A credit-card-sized computer that runs Linux. The software is open; the main chip is proprietary, so the hardware is only partly open. Model shown: a stylised Raspberry Pi 4 style layout.</p>
+          <div class="facts rv" style="--i:3"><div class="fx"><b>4 cores</b><span>Arm processor</span></div><div class="fx"><b>Linux</b><span>full operating system</span></div><div class="fx"><b>40 pins</b><span>GPIO header</span></div></div>
+          <div class="parts rv" style="--i:4" role="group" aria-label="Board parts"></div>
+          <div class="pcard rv" style="--i:5" aria-live="polite"><b></b><span></span></div>
+        </div>
+        <div class="hw-viz">
+          <div class="stage rv" style="--i:3" data-noswipe><div class="board3d"></div><span class="dh">Drag to rotate · tap a part name</span></div>
+          <div class="win rv" style="--i:4">
+            <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="grow">blink.py</span><button class="run" type="button" id="pi-run">Run script</button></div>
+<pre class="code"><span class="ln"><span class="tk-k">from</span> gpiozero <span class="tk-k">import</span> LED</span><span class="ln"><span class="tk-k">from</span> time <span class="tk-k">import</span> sleep</span><span class="ln"> </span><span class="ln">led = <span class="tk-f">LED</span>(<span class="tk-n">17</span>)        <span class="tk-c"># LED wired to GPIO 17</span></span><span class="ln"> </span><span class="ln"><span class="tk-k">while</span> <span class="tk-k">True</span>:</span><span class="ln">    led.<span class="tk-f">toggle</span>()</span><span class="ln">    <span class="tk-f">sleep</span>(<span class="tk-n">0.5</span>)</span></pre>
+            <div class="win-foot" id="pi-note">Press the button to run the script and watch the LED on the 3D board.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16 RISC-V -->
+  <section class="slide dk hw" data-hw="riscv" aria-label="RISC-V in 3D">
+    <div class="in">
+      <div class="tag rv" style="--i:0">Open standard · RISC-V</div>
+      <h2 class="rv" style="--i:1">RISC-V: an open standard for <span class="gd">processors.</span></h2>
+      <div class="hw-grid">
+        <div class="hw-info">
+          <p class="lead rv" style="--i:2">An instruction set is the language a processor understands. RISC-V is published openly, so anyone can build a chip that speaks it without paying royalties. It began at UC Berkeley in 2010.</p>
+          <div class="facts rv" style="--i:3"><div class="fx"><b>Open</b><span>specification</span></div><div class="fx"><b>0 royalties</b><span>to use the ISA</span></div><div class="fx"><b>Modular</b><span>base plus extensions</span></div></div>
+          <div class="parts rv" style="--i:4" role="group" aria-label="Chip parts"></div>
+          <div class="pcard rv" style="--i:5" aria-live="polite"><b></b><span></span></div>
+        </div>
+        <div class="hw-viz">
+          <div class="stage rv" style="--i:3" data-noswipe><div class="board3d"></div><span class="dh">Drag to rotate · tap a part name</span></div>
+          <div class="xp rv" style="--i:4"><label for="explode">Explode</label><input id="explode" name="explode" type="range" min="0" max="100" value="0"></div>
+          <div class="enc rv" style="--i:5">
+            <div class="enc-top"><label for="rv-ins">Instruction</label><select id="rv-ins" name="rv-ins"><option value="add">add x3, x1, x2</option><option value="addi">addi x5, x0, 10</option><option value="lw">lw x6, 8(x2)</option><option value="sw">sw x6, 12(x2)</option></select><code id="rv-hex"></code></div>
+            <div class="bits" id="rv-bits" role="img" aria-label="The 32-bit encoding split into fields"></div>
+            <p class="enc-note" id="rv-note"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17 Comparison -->
+  <section class="slide cs" data-acc="teal" aria-label="Open source versus closed source">
+    <span class="shape sq" aria-hidden="true" style="--r:18deg"></span><span class="shape ring1" aria-hidden="true"></span>
+    <div class="in">
+      <div class="tag rv" style="--i:0">Comparison</div>
+      <h2 class="rv" style="--i:1">Open source vs <span class="hl">closed source</span></h2>
+      <div class="split-bar rv" style="--i:2" role="img" aria-label="Open source leads 5 of 7 categories, closed source leads 2">
+        <div class="seg o" style="--w:71.4%"><b>5</b><span>Open source leads</span></div>
+        <div class="seg c" style="--w:28.6%"><b>2</b><span>Closed leads</span></div>
+      </div>
+      <div class="tablewrap rv" style="--i:3">
+        <table>
+          <thead><tr><th>Feature</th><th class="o">Open source</th><th class="c">Closed source</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Source code</th><td class="win"><span class="m">Public, anyone can inspect it</span></td><td>Private, only the vendor sees it</td></tr>
+            <tr><th scope="row">Cost</th><td class="win"><span class="m">No licence fee</span></td><td>Licence or subscription fees</td></tr>
+            <tr><th scope="row">Customisation</th><td class="win"><span class="m">Modify it freely</span></td><td>Only vendor-provided settings</td></tr>
+            <tr><th scope="row">Vendor lock-in</th><td class="win"><span class="m">Low, you can switch</span></td><td>High, one company decides</td></tr>
+            <tr><th scope="row">Security</th><td class="win"><span class="m">Many reviewers, community fixes</span></td><td>Vendor's team, on its schedule</td></tr>
+            <tr><th scope="row">Support</th><td>Community and paid vendors</td><td class="win"><span class="m">Official, contract-backed</span></td></tr>
+            <tr><th scope="row">Ease of use</th><td>Varies by project</td><td class="win"><span class="m">Usually polished, ready to use</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine rv" style="--i:4">Closed source leads on formal support and ease of use. Paid support and a little set-up close most of that gap.</p>
+    </div>
+  </section>
+
+  <!-- 18 Calculator -->
+  <section class="slide cs" data-acc="gold" aria-label="Cost calculator">
+    <span class="shape tri" aria-hidden="true"></span><span class="shape sq" aria-hidden="true" style="--r:18deg"></span>
+    <div class="in">
+      <div class="tag rv" style="--i:0">Cost model</div>
+      <h2 class="rv" style="--i:1">What could it <span class="hl">cost over time?</span></h2>
+      <div class="calc rv" style="--i:2">
+        <div class="panel" data-noswipe>
+          <div class="field"><div class="row"><label for="c-seats">Team size</label><output id="o-seats" for="c-seats"></output></div><input id="c-seats" name="c-seats" type="range" min="5" max="500" step="5" value="50"></div>
+          <div class="field"><div class="row"><label for="c-price">Proprietary licence per user</label><output id="o-price" for="c-price"></output></div><input id="c-price" name="c-price" type="range" min="5" max="100" step="1" value="20"></div>
+          <div class="field"><div class="row"><label for="c-years">Time horizon</label><output id="o-years" for="c-years"></output></div><input id="c-years" name="c-years" type="range" min="1" max="5" step="1" value="3"></div>
+          <div class="field"><div class="row"><label for="c-mig">Migration per user, one-off</label><output id="o-mig" for="c-mig"></output></div><input id="c-mig" name="c-mig" type="range" min="0" max="200" step="5" value="40"></div>
+          <div class="field"><div class="row"><label for="c-sup">Support and hosting budget</label><output id="o-sup" for="c-sup"></output></div><input id="c-sup" name="c-sup" type="range" min="0" max="60" step="1" value="25"></div>
+        </div>
+        <div class="panel">
+          <div class="kpis">
+            <div class="kpi"><span>Proprietary total</span><b id="k-prop"></b></div>
+            <div class="kpi"><span>Open source total</span><b id="k-open"></b></div>
+            <div class="kpi"><span id="k-label">Difference</span><b id="k-save"></b></div>
+          </div>
+          <svg class="chart" id="chart" viewBox="0 0 600 230" role="img" aria-label="Cumulative cost over time for proprietary and open source software"></svg>
+          <div class="legend"><span><i style="background:var(--coral)"></i>Proprietary licences</span><span><i style="background:var(--teal)"></i>Open source (migration + support)</span></div>
+          <p class="be" id="be"></p>
+          <p class="fine">An illustrative model built from your own numbers, not a quote.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 19 Terminal -->
+  <section class="slide cs" data-acc="green" aria-label="Try it: terminal">
+    <span class="shape ring1" aria-hidden="true"></span><span class="shape tri" aria-hidden="true"></span>
+    <div class="in">
+      <div class="tag rv" style="--i:0">Try it live</div>
+      <h2 class="rv" style="--i:1">Type a command. <span class="hl">It is a simulated terminal.</span></h2>
+      <div class="term rv" style="--i:2" data-noswipe>
+        <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="grow">team@oss: ~/open-source-guide</span></div>
+        <div class="tout" id="tout" aria-live="polite"></div>
+        <label class="tin" for="tin"><span>team@oss:~$</span><input id="tin" name="tin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help and press Enter"></label>
+      </div>
+      <div class="tcmds rv" style="--i:3" id="tcmds"></div>
+    </div>
+  </section>
+
+  <!-- 20 Conclusion -->
+  <section class="slide cs" data-acc="gold" aria-label="Conclusion">
+    <span class="shape tri" aria-hidden="true"></span><span class="shape sq" aria-hidden="true" style="--r:18deg"></span>
+    <div class="in">
+      <div class="tag rv" style="--i:0">Conclusion</div>
+      <p class="big rv" style="--i:1">Open source gives you <em>control</em>: lower cost, no lock-in, and technology you can trust because you can check it.</p>
+      <div class="verbs">
+        <div class="verb rv" style="--i:2;--c:#6FDAE4"><div class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><b>Inspect</b><span>Read the code before you rely on it.</span></div>
+        <div class="verb rv" style="--i:3;--c:#8DBEF7"><div class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></div><b>Adapt</b><span>Change it to fit your needs.</span></div>
+        <div class="verb rv" style="--i:4;--c:#D8B96E"><div class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M16 8l4 4-4 4M20 12H9"/></svg></div><b>Leave</b><span>Move to another provider at any time.</span></div>
+        <div class="verb rv" style="--i:5;--c:#7EE0A5"><div class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/></svg></div><b>Share</b><span>Every improvement helps everyone.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 21 Thanks -->
+  <section class="slide dk s-team s-end" aria-label="Thank you and sources">
+    <span class="aur a" aria-hidden="true"></span><span class="aur b" aria-hidden="true"></span>
+    <div class="in">
+      <div class="frame" aria-hidden="true"></div>
+      <div class="tag rv" style="--i:0">Thank you</div>
+      <h2 class="rv" style="--i:1">Any <span>questions?</span></h2>
+      <ul class="src rv" style="--i:2">
+        <li><a href="https://opensource.org/osd" target="_blank" rel="noopener">Open Source Initiative: The Open Source Definition</a></li>
+        <li><a href="https://www.gnu.org/philosophy/free-sw.html" target="_blank" rel="noopener">GNU Project: What is free software?</a></li>
+        <li><a href="https://www.blackduck.com/ossra" target="_blank" rel="noopener">Black Duck: Open Source Security and Risk Analysis</a></li>
+        <li><a href="https://www.linuxfoundation.org/blog/blog/linux-runs-all-of-the-worlds-fastest-supercomputers" target="_blank" rel="noopener">Linux Foundation: Linux runs all of the world's fastest supercomputers</a></li>
+        <li><a href="https://w3techs.com/technologies/details/cm-wordpress" target="_blank" rel="noopener">W3Techs: WordPress usage</a></li>
+        <li><a href="https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/" target="_blank" rel="noopener">GitHub Octoverse 2025</a></li>
+        <li><a href="https://www.oshwa.org/definition/" target="_blank" rel="noopener">Open Source Hardware Association: the definition</a></li>
+        <li><a href="https://riscv.org/about/" target="_blank" rel="noopener">RISC-V International: about RISC-V</a></li>
+        <li><a href="https://docs.arduino.cc/hardware/uno-rev3/" target="_blank" rel="noopener">Arduino: Uno Rev3 documentation</a></li>
+        <li><a href="https://www.raspberrypi.com/documentation/" target="_blank" rel="noopener">Raspberry Pi documentation</a></li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<div class="timer" id="timer" hidden title="Click to reset">00:00</div>
+<div id="laser" hidden></div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="All slides" hidden>
+  <div class="ov-in">
+    <div class="ov-top"><h2>All slides</h2><button class="btn sm gold" type="button" id="ov-close">Close</button></div>
+    <div class="ov-grid" id="ov-grid"></div>
+    <p class="keys"><kbd>←</kbd><kbd>→</kbd> move · <kbd>G</kbd> all slides · <kbd>F</kbd> full screen · <kbd>L</kbd> laser pointer · <kbd>T</kbd> timer · <kbd>Esc</kbd> close</p>
+  </div>
+</div>
+
+<div class="bar">
+  <i class="prog" id="prog" aria-hidden="true"></i>
+  <div class="bar-in">
+    <button class="nb" id="prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="dots" id="dots" role="group" aria-label="Slides"></div>
+    <span class="count" id="count" aria-live="polite">1 / 21</span>
+    <button class="nb" id="ovbtn" type="button" aria-label="Show all slides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
+    <button class="nb" id="laserbtn" type="button" aria-label="Laser pointer" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></button>
+    <button class="nb" id="theme" type="button" aria-label="Switch light and dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button>
+    <button class="nb" id="fs" type="button" aria-label="Toggle full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="nb" id="next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var root=document.documentElement;
+var slides=$$(".slide"),n=slides.length,cur=0,started=false;
+var titleIdx=slides.indexOf($(".s-title"));
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+/* theme */
+try{var st=localStorage.getItem("osd-theme");if(st==="dark"||st==="light")root.setAttribute("data-theme",st)}catch(e){}
+$("#theme").addEventListener("click",function(){
+  var a=root.getAttribute("data-theme");
+  var dark=a?a==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  var next=dark?"light":"dark";root.setAttribute("data-theme",next);
+  try{localStorage.setItem("osd-theme",next)}catch(e){}
+});
+
+/* names: split into letters for the reveal */
+$$(".nm,.idn").forEach(function(el){
+  var t=el.getAttribute("data-t"),k=0,h="";
+  t.split(" ").forEach(function(w,wi){
+    if(wi)h+=" ";
+    h+='<span class="w">';
+    for(var i=0;i<w.length;i++){h+='<span class="ch" style="--k:'+(k++)+'">'+esc(w.charAt(i))+'</span>'}
+    h+='</span>';
+  });
+  el.setAttribute("aria-label",t);
+  el.innerHTML='<span aria-hidden="true">'+h+'</span>';
+});
+/* name plates tilt */
+$$(".plate-in").forEach(function(p){
+  p.addEventListener("pointermove",function(e){
+    var r=p.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    p.style.setProperty("--ry",((x-.5)*14).toFixed(2)+"deg");p.style.setProperty("--rx",((.5-y)*12).toFixed(2)+"deg");
+    p.style.setProperty("--mx",(x*100)+"%");p.style.setProperty("--my",(y*100)+"%");p.style.setProperty("--go","1");
+  });
+  p.addEventListener("pointerleave",function(){p.style.setProperty("--rx","0deg");p.style.setProperty("--ry","0deg");p.style.setProperty("--go","0")});
+});
+
+/* dots + overview cards */
+var dots=$("#dots"),ovGrid=$("#ov-grid");
+slides.forEach(function(s,i){
+  var lab=s.getAttribute("aria-label");
+  var b=document.createElement("button");b.type="button";b.className="dot";
+  b.setAttribute("aria-label","Go to slide "+(i+1)+": "+lab);
+  b.addEventListener("click",function(){go(i)});dots.appendChild(b);
+  var c=document.createElement("button");c.type="button";c.className="ov-card";
+  c.innerHTML="<b>"+(i+1)+"</b><span>"+esc(lab)+"</span>";
+  c.addEventListener("click",function(){closeOv();go(i)});ovGrid.appendChild(c);
+});
+
+/* count-up numbers */
+function runCounts(slide){
+  $$("[data-count]",slide).forEach(function(el){
+    var to=+el.getAttribute("data-count"),suf=el.getAttribute("data-suffix")||"";
+    if(reduce){el.textContent=to+suf;return}
+    var t0=null,dur=1500;el.textContent="0"+suf;
+    function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e)+suf;if(p<1)requestAnimationFrame(step)}
+    setTimeout(function(){requestAnimationFrame(step)},450);
+  });
+}
+
+/* closed / open peek */
+var peek={
+  closed:{file:"program.bin",note:"Closed source: you receive only the compiled program, which you cannot read or change.",
+    code:'<span class="ln dim">7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00</span><span class="ln dim">03 00 3e 00 01 00 00 00 40 10 00 00 00 00 00 00</span><span class="ln dim">48 83 ec 08 e8 3b ff ff ff 48 89 c7 e8 b2 00 00</span><span class="ln dim">f2 0f 10 05 9a 0e 00 00 f2 0f 59 c1 e8 c1 ff ff</span><span class="ln dim">48 83 c4 08 c3 66 2e 0f 1f 84 00 00 00 00 00 90</span>'},
+  open:{file:"discount.py",note:"Open source: you receive the readable code too, so you can check it, fix it and extend it.",
+    code:'<span class="ln"><span class="tk-k">def</span> <span class="tk-f">apply_discount</span>(price, rate):</span><span class="ln">    <span class="tk-c"># anyone can read, check and improve this</span></span><span class="ln">    <span class="tk-k">if not</span> 0 &lt;= rate &lt;= 1:</span><span class="ln">        <span class="tk-k">raise</span> ValueError(<span class="tk-s">"rate must be 0 to 1"</span>)</span><span class="ln">    <span class="tk-k">return</span> round(price * (1 - rate), 2)</span>'}
+};
+function setPeek(k){
+  $$(".switch button").forEach(function(x){x.setAttribute("aria-pressed",x.getAttribute("data-view")===k?"true":"false")});
+  var d=peek[k];$("#peek-file").textContent=d.file;$("#peek-code").innerHTML=d.code;$("#peek-note").textContent=d.note;
+}
+$$(".switch button").forEach(function(b){b.addEventListener("click",function(){setPeek(b.getAttribute("data-view"))})});
+setPeek("closed");
+
+/* git graph */
+var git=$("#git");
+function playGit(){git.classList.remove("run");void git.getBoundingClientRect();setTimeout(function(){git.classList.add("run")},60)}
+$("#replay").addEventListener("click",playGit);
+
+/* licence explorer */
+var lic={
+  mit:{n:"MIT",f:"Permissive",t:"Short and simple. Keep the copyright notice and you can do almost anything with the code.",u:"React, Rails, jQuery",a:[1,1,0,0]},
+  apache:{n:"Apache-2.0",f:"Permissive",t:"Like MIT, plus an explicit patent licence that protects users.",u:"Kubernetes, Android (AOSP)",a:[1,1,0,1]},
+  gpl:{n:"GPL-3.0",f:"Copyleft",t:"Versions you distribute must stay open under the same licence.",u:"GCC, GIMP",a:[1,0,1,1]},
+  agpl:{n:"AGPL-3.0",f:"Copyleft",t:"Like the GPL, and it also applies when the software runs as an online service.",u:"Nextcloud, Mastodon",a:[1,0,1,1]}
+};
+var facts=["Commercial use","Reuse in closed products","Changes must be shared","Patent licence"];
+var yes='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
+var no='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 12h12"/></svg>';
+function showLic(id){
+  var L=lic[id];
+  $$(".mark").forEach(function(m){m.setAttribute("aria-pressed",m.getAttribute("data-lic")===id?"true":"false")});
+  $("#lic-card").innerHTML='<div class="lc-main"><span class="badge '+(L.f==="Permissive"?"p":"c")+'">'+L.f+'</span><h3>'+L.n+'</h3><p>'+L.t+'</p><small>Used by '+L.u+'</small></div><div class="lc-facts">'+
+    facts.map(function(f,i){return '<div class="fact '+(L.a[i]?"y":"")+'"><i>'+(L.a[i]?yes:no)+'</i><div>'+f+'<small>'+(L.a[i]?"Yes":"No")+'</small></div></div>'}).join("")+'</div>';
+}
+$$(".mark").forEach(function(m){m.addEventListener("click",function(){showLic(m.getAttribute("data-lic"))})});
+showLic("mit");
+
+/* marquee */
+var track=$(".marq-track");
+if(track){Array.prototype.slice.call(track.children).forEach(function(c){track.appendChild(c.cloneNode(true))})}
+
+/* ===== 3D toolkit ===== */
+var DK={t:0,b:.58,n:.22,s:.36,e:.12,w:.45};
+function face(cls,w,h,l,t,tf,bg,dk){
+  var f=document.createElement("div");f.className="fc "+cls;
+  f.style.cssText="width:"+w+"px;height:"+h+"px;left:"+l+"px;top:"+t+"px;transform:"+tf+";background:linear-gradient(rgba(0,0,0,"+dk+"),rgba(0,0,0,"+dk+")),"+bg;
+  return f;
+}
+function setBoxZ(el,z){el._z=z;el.style.transform="translateZ("+(z+el._d/2)+"px)"}
+function addBox(parent,o){
+  var w=o.w,h=o.h,d=o.d,c=o.c,sd=o.side||c;
+  var el=document.createElement("div");el.className="bx"+(o.cls?" "+o.cls:"");
+  el.style.cssText="width:"+w+"px;height:"+h+"px;left:"+o.x+"px;top:"+o.y+"px";
+  el._d=d;setBoxZ(el,o.z);
+  var tp=face("ft",w,h,0,0,"translateZ("+(d/2)+"px)",o.top||c,DK.t);
+  if(o.inner)tp.innerHTML=o.inner;
+  el.appendChild(tp);
+  el.appendChild(face("fb",w,h,0,0,"rotateY(180deg) translateZ("+(d/2)+"px)",c,DK.b));
+  el.appendChild(face("fs",w,d,0,(h-d)/2,"rotateX(-90deg) translateZ("+(h/2)+"px)",sd,DK.s));
+  el.appendChild(face("fn",w,d,0,(h-d)/2,"rotateX(90deg) translateZ("+(h/2)+"px)",sd,DK.n));
+  el.appendChild(face("fe",d,h,(w-d)/2,0,"rotateY(90deg) translateZ("+(w/2)+"px)",o.east||sd,DK.e));
+  el.appendChild(face("fw",d,h,(w-d)/2,0,"rotateY(-90deg) translateZ("+(w/2)+"px)",o.west||sd,DK.w));
+  parent.appendChild(el);return el;
+}
+function addCyl(parent,o){
+  var N=14,el=document.createElement("div");el.className="bx"+(o.cls?" "+o.cls:"");
+  el.style.cssText="width:0;height:0;left:"+o.cx+"px;top:"+o.cy+"px";
+  el._d=o.h;setBoxZ(el,o.z);
+  var fw=2*o.r*Math.tan(Math.PI/N)+1;
+  for(var i=0;i<N;i++){
+    var a=i*360/N,lit=.5+.5*Math.max(0,Math.cos((a-35)*Math.PI/180));
+    el.appendChild(face("fs",fw,o.h,-fw/2,-o.h/2,"rotateZ("+a+"deg) rotateX(90deg) translateZ("+o.r+"px)",o.c,(1-lit).toFixed(2)));
+  }
+  var cap=face("ft",o.r*2,o.r*2,-o.r,-o.r,"translateZ("+(o.h/2)+"px)",o.cap||o.c,0);cap.style.borderRadius="50%";
+  el.appendChild(cap);parent.appendChild(el);return el;
+}
+function holes(pts,hole,ring){return pts.map(function(p){return "radial-gradient(circle at "+p[0]+"px "+p[1]+"px,"+hole+" 0 4px,"+ring+" 4.4px 7px,transparent 7.5px)"}).join(",")}
+function pinBg(pitch,rows){
+  var d="#d9b765";
+  if(rows===2)return "radial-gradient(circle at 50% 27%,"+d+" 0 2px,transparent 2.6px) 0 0/"+pitch+"px 100% repeat-x,radial-gradient(circle at 50% 73%,"+d+" 0 2px,transparent 2.6px) 0 0/"+pitch+"px 100% repeat-x,#0f1217";
+  return "radial-gradient(circle at 50% 50%,"+d+" 0 2.3px,transparent 2.9px) 0 0/"+pitch+"px 100% repeat-x,#0f1217";
+}
+function mkGlow(b,cx,cy,size,z){
+  var g=document.createElement("div");g.className="glow";
+  g.style.cssText="left:"+(cx-size/2)+"px;top:"+(cy-size/2)+"px;width:"+size+"px;height:"+size+"px;transform:translateZ("+z+"px)";
+  b.appendChild(g);return g;
+}
+
+/* Arduino-style board */
+function buildArduino(b){
+  var P={},W=300,H=234;
+  function reg(id,el){(P[id]=P[id]||[]).push(el);return el}
+  var silk='<b class="silk" style="left:72px;top:22px">DIGITAL (PWM~)</b><b class="silk" style="left:100px;top:205px">POWER</b><b class="silk" style="left:206px;top:205px">ANALOG IN</b><b class="silk" style="left:150px;top:190px">MICROCONTROLLER</b>';
+  var pcbTop=holes([[16,16],[16,216],[272,218],[288,72]],"#07161b","#d9b765")+",repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 12px),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 12px),linear-gradient(135deg,#128898,#0A6371)";
+  addBox(b,{x:0,y:0,z:-6,w:W,h:H,d:6,c:"#0B6C79",top:pcbTop,inner:silk});
+  reg("usb",addBox(b,{x:-18,y:28,z:0,w:62,h:52,d:34,c:"#AEB8C4",top:"linear-gradient(135deg,#d3dae3,#9aa5b3)",west:"linear-gradient(#0c0f14,#0c0f14) 50% 50%/70% 45% no-repeat,#aeb8c4"}));
+  reg("jack",addBox(b,{x:-14,y:150,z:0,w:58,h:44,d:30,c:"#1b1f27",top:"linear-gradient(135deg,#2a303b,#161a21)",west:"radial-gradient(circle at 50% 50%,#05070a 0 28%,transparent 30%),#1b1f27"}));
+  reg("mcu",addBox(b,{x:150,y:150,z:0,w:104,h:30,d:11,c:"#14171c",top:"radial-gradient(circle at 0 50%,#0a0c10 0 6px,transparent 6.5px),linear-gradient(135deg,#222831,#10131a)"}));
+  reg("mcu",addBox(b,{x:150,y:145,z:0,w:104,h:5,d:3,c:"#b9c0ca"}));
+  reg("mcu",addBox(b,{x:150,y:180,z:0,w:104,h:5,d:3,c:"#b9c0ca"}));
+  reg("xtal",addBox(b,{x:104,y:156,z:0,w:24,h:11,d:7,c:"#aab3be",top:"linear-gradient(135deg,#dfe5ec,#9aa5b2)"}));
+  reg("reset",addBox(b,{x:66,y:20,z:0,w:18,h:18,d:9,c:"#8f2a2a",top:"radial-gradient(circle at 50% 50%,#ff8b8b 0 5px,#c23b3b 5.5px)"}));
+  reg("digital",addBox(b,{x:70,y:8,z:0,w:111,h:11,d:10,c:"#101318",top:pinBg(11.1,1)}));
+  reg("digital",addBox(b,{x:191,y:8,z:0,w:89,h:11,d:10,c:"#101318",top:pinBg(11.1,1)}));
+  reg("power",addBox(b,{x:100,y:216,z:0,w:89,h:11,d:10,c:"#101318",top:pinBg(11.1,1)}));
+  reg("analog",addBox(b,{x:204,y:216,z:0,w:67,h:11,d:10,c:"#101318",top:pinBg(11.1,1)}));
+  addBox(b,{x:262,y:104,z:0,w:24,h:16,d:9,c:"#101318",top:pinBg(8,2)});
+  addBox(b,{x:60,y:104,z:0,w:22,h:22,d:3,c:"#14171c"});
+  addBox(b,{x:108,y:186,z:0,w:22,h:16,d:7,c:"#181c23"});
+  var led=reg("led",addBox(b,{x:200,y:38,z:0,w:10,h:6,d:3,c:"#7b4f10",top:"#F6B73C",cls:"led"}));
+  addBox(b,{x:216,y:38,z:0,w:10,h:6,d:3,c:"#1d6b45",top:"#41d58b"});
+  addBox(b,{x:232,y:38,z:0,w:10,h:6,d:3,c:"#7b4f10",top:"#c78a2c"});
+  addCyl(b,{cx:84,cy:132,r:11,h:19,z:0,c:"#232b3a",cap:"radial-gradient(circle,#c8cfda 0 55%,#8d97a6 60%)"});
+  addCyl(b,{cx:84,cy:204,r:11,h:19,z:0,c:"#232b3a",cap:"radial-gradient(circle,#c8cfda 0 55%,#8d97a6 60%)"});
+  var glow=mkGlow(b,205,41,52,3.8);
+  return{W:W,H:H,P:P,list:[
+    ["usb","USB-B port","Connects to a computer. It carries power and the program you upload."],
+    ["mcu","ATmega328P chip","The brain of the board: 16 MHz, 32 KB of flash for your program and 2 KB of RAM."],
+    ["digital","Digital pins","Pins 0 to 13 switch LEDs and motors on and off or read buttons. Six of them can output PWM."],
+    ["analog","Analog pins","A0 to A5 read sensor voltages with 10-bit resolution, from 0 to 1023."],
+    ["power","Power pins","5V, 3.3V, GND and Vin supply power to sensors and add-on shields."],
+    ["jack","DC power jack","Takes 7 to 12 volts when the board is not powered over USB."],
+    ["xtal","16 MHz clock","A quartz resonator that keeps the chip's timing steady."],
+    ["reset","Reset button","Restarts the program that is running."],
+    ["led","LED on pin 13","The built-in test LED. The Blink sketch controls it."]],
+    api:{setLed:function(on){led.classList.toggle("on",on);glow.classList.toggle("on",on)}}};
+}
+
+/* Raspberry-Pi-style board */
+function buildPi(b){
+  var P={},W=340,H=224;
+  function reg(id,el){(P[id]=P[id]||[]).push(el);return el}
+  var silk='<b class="silk" style="left:30px;top:28px">GPIO</b><b class="silk" style="left:210px;top:182px">CAMERA</b><b class="silk" style="left:80px;top:178px">HDMI 0   HDMI 1</b>';
+  var pcbTop=holes([[14,14],[246,14],[14,210],[246,210]],"#06210f","#d9b765")+",repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 12px),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 12px),linear-gradient(135deg,#21955a,#146C3A)";
+  addBox(b,{x:0,y:0,z:-6,w:W,h:H,d:6,c:"#146C3A",top:pcbTop,inner:silk});
+  reg("gpio",addBox(b,{x:28,y:4,z:0,w:203,h:21,d:12,c:"#101318",top:pinBg(10.16,2)}));
+  reg("soc",addBox(b,{x:96,y:84,z:0,w:56,h:56,d:8,c:"#aeb6c1",top:"linear-gradient(135deg,#e3e8ee,#9aa4b2)"}));
+  reg("ram",addBox(b,{x:168,y:92,z:0,w:42,h:40,d:5,c:"#14171c",top:"linear-gradient(135deg,#232932,#10131a)"}));
+  reg("wifi",addBox(b,{x:36,y:92,z:0,w:40,h:30,d:4,c:"#b8c0cb",top:"linear-gradient(135deg,#dfe4ea,#9aa3b0)"}));
+  addBox(b,{x:228,y:96,z:0,w:22,h:22,d:3,c:"#14171c"});
+  reg("usb",addBox(b,{x:288,y:20,z:0,w:64,h:52,d:32,c:"#aeb7c3",top:"linear-gradient(135deg,#d6dce5,#9ba5b3)",east:"linear-gradient(#0c0f14,#0c0f14) 50% 50%/70% 40% no-repeat,#aeb7c3"}));
+  reg("usb",addBox(b,{x:288,y:84,z:0,w:64,h:52,d:32,c:"#aeb7c3",top:"linear-gradient(135deg,#d6dce5,#9ba5b3)",east:"linear-gradient(#0c0f14,#0c0f14) 50% 50%/70% 40% no-repeat,#aeb7c3"}));
+  reg("eth",addBox(b,{x:282,y:148,z:0,w:70,h:60,d:40,c:"#9ca7b5",top:"linear-gradient(135deg,#c9d1db,#8893a2)",east:"linear-gradient(#0c0f14,#0c0f14) 50% 55%/66% 52% no-repeat,#9ca7b5"}));
+  reg("pwr",addBox(b,{x:26,y:206,z:0,w:34,h:22,d:10,c:"#b4bcc7",top:"linear-gradient(135deg,#dde2e9,#98a2b0)"}));
+  reg("hdmi",addBox(b,{x:82,y:204,z:0,w:28,h:24,d:11,c:"#a9b2be",top:"linear-gradient(135deg,#d6dce4,#929cab)"}));
+  reg("hdmi",addBox(b,{x:122,y:204,z:0,w:28,h:24,d:11,c:"#a9b2be",top:"linear-gradient(135deg,#d6dce4,#929cab)"}));
+  addBox(b,{x:172,y:196,z:0,w:28,h:32,d:14,c:"#14171c",top:"linear-gradient(135deg,#222831,#10131a)"});
+  reg("csi",addBox(b,{x:214,y:196,z:0,w:30,h:8,d:5,c:"#e9e6df",top:"linear-gradient(90deg,#f4f1ea,#d8d3c8)"}));
+  addBox(b,{x:8,y:166,z:0,w:8,h:6,d:2,c:"#1d6b45",top:"#41d58b"});
+  addBox(b,{x:8,y:178,z:0,w:8,h:6,d:2,c:"#8f2a2a",top:"#ff6b6b"});
+  var led=reg("led",addCyl(b,{cx:84,cy:15,r:5.5,h:12,z:12,c:"#b23030",cap:"radial-gradient(circle,#ff9d9d 0 45%,#d83b3b 60%)",cls:"led"}));
+  var glow=mkGlow(b,84,15,56,24.5);
+  return{W:W,H:H,P:P,list:[
+    ["gpio","GPIO header","40 pins for LEDs, sensors and motors. You control them from Python."],
+    ["soc","Processor (SoC)","A quad-core Arm chip that runs a full operating system. This chip is proprietary."],
+    ["ram","Memory (RAM)","Pi 4 boards come with up to 8 GB of RAM."],
+    ["usb","USB ports","Two USB 3.0 and two USB 2.0 ports for keyboards, mice and storage."],
+    ["eth","Ethernet","Gigabit wired networking."],
+    ["pwr","USB-C power","The 5 V power input. About 3 A is recommended."],
+    ["hdmi","Micro-HDMI x2","Drives up to two displays."],
+    ["csi","Camera connector","A ribbon-cable input for the Raspberry Pi camera."],
+    ["wifi","Wi-Fi and Bluetooth","The wireless module: dual-band Wi-Fi and Bluetooth 5.0."],
+    ["led","External LED","Wired to GPIO 17. The script on the right blinks it."]],
+    api:{setLed:function(on){led.classList.toggle("on",on);glow.classList.toggle("on",on)}}};
+}
+
+/* RISC-V chip package, exploded view */
+function buildRisc(b){
+  var P={},W=250,H=250,die=[],ihs=[];
+  function reg(id,el){(P[id]=P[id]||[]).push(el);return el}
+  addBox(b,{x:0,y:0,z:-8,w:W,h:H,d:8,c:"#12493a",top:"repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,transparent 1px 10px),repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 10px),linear-gradient(135deg,#1f7a5d,#12493a)"});
+  P.sub=[b.lastChild];
+  var gold="repeating-linear-gradient(90deg,#d9b765 0 6px,#8a6b1f 6px 8px)",goldV="repeating-linear-gradient(0deg,#d9b765 0 6px,#8a6b1f 6px 8px)";
+  reg("pads",addBox(b,{x:18,y:8,z:0,w:214,h:10,d:1.5,c:"#8a6b1f",top:gold}));
+  reg("pads",addBox(b,{x:18,y:232,z:0,w:214,h:10,d:1.5,c:"#8a6b1f",top:gold}));
+  reg("pads",addBox(b,{x:8,y:18,z:0,w:10,h:214,d:1.5,c:"#8a6b1f",top:goldV}));
+  reg("pads",addBox(b,{x:232,y:18,z:0,w:10,h:214,d:1.5,c:"#8a6b1f",top:goldV}));
+  var d=reg("die",addBox(b,{x:55,y:55,z:0,w:140,h:140,d:5,c:"#46556f",top:"repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,transparent 1px 10px),repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px 10px),linear-gradient(135deg,#5a6c8c,#34425c)"}));
+  die.push(d);
+  var cc=[["#3EC6D2","#1f8e99",69,69,"CORE 0"],["#6BAAF2","#2f6fb8",129,69,"CORE 1"],["#E3C77E","#a98a35",69,129,"CORE 2"],["#4CCB84","#238455",129,129,"CORE 3"]];
+  cc.forEach(function(c){die.push(reg("cores",addBox(b,{x:c[2],y:c[3],z:5,w:52,h:52,d:3,c:c[1],top:"linear-gradient(135deg,"+c[0]+","+c[1]+")",inner:'<b class="silk big">'+c[4]+'</b>'})))});
+  var h=reg("ihs",addBox(b,{x:25,y:25,z:9,w:200,h:200,d:9,c:"rgba(190,205,225,.32)",top:"linear-gradient(135deg,rgba(235,242,250,.46),rgba(150,168,194,.30))"}));
+  ihs.push(h);
+  var base={};
+  die.forEach(function(e,i){base["d"+i]=e._z});
+  ihs.forEach(function(e,i){base["h"+i]=e._z});
+  return{W:W,H:H,P:P,list:[
+    ["sub","Package substrate","A small circuit board that routes signals between the die and the pins."],
+    ["pads","Gold contacts","Connect the chip package to the board it is mounted on."],
+    ["die","Silicon die","The actual chip, only millimetres across, holding billions of transistors."],
+    ["cores","CPU cores","Each core runs RISC-V instructions. More cores run more tasks at once."],
+    ["ihs","Heat spreader","Moves heat from the die to a cooler. Shown see-through here."]],
+    api:{explode:function(e){
+      die.forEach(function(el,i){setBoxZ(el,base["d"+i]+e*70)});
+      ihs.forEach(function(el,i){setBoxZ(el,base["h"+i]+e*150)});
+    }}};
+}
+
+/* scene controller */
+var scenes=[],loopId=0,lastT=0;
+function Scene(slide,build){
+  var sc={slide:slide,stage:$(".stage",slide),rx:56,rz:-28,s:1,drag:false,resume:0,active:false,sel:null};
+  var b=$(".board3d",sc.stage);sc.b=b;
+  var spec=build(b);sc.spec=spec;
+  b.style.width=spec.W+"px";b.style.height=spec.H+"px";b.style.marginLeft=(-spec.W/2)+"px";b.style.marginTop=(-spec.H/2)+"px";
+  var sh=document.createElement("div");sh.className="shadow3d";
+  sh.style.cssText="left:"+(spec.W*.05)+"px;top:"+(spec.H*.05)+"px;width:"+(spec.W*.92)+"px;height:"+(spec.H*.92)+"px";
+  b.insertBefore(sh,b.firstChild);
+  sc.apply=function(){b.style.transform="scale("+sc.s+") rotateX("+sc.rx+"deg) rotateZ("+sc.rz+"deg)"};
+  sc.fit=function(){
+    var r=sc.stage.getBoundingClientRect();if(!r.width)return;
+    var diag=Math.sqrt(spec.W*spec.W+spec.H*spec.H);
+    sc.s=Math.max(.4,Math.min(1.5,Math.min(r.width/(diag*1.14),r.height/(diag*.86))));sc.apply();
+  };
+  /* parts UI */
+  var pb=$(".parts",slide),card=$(".pcard",slide);
+  sc.select=function(id){
+    sc.sel=id;
+    $$(".bx.hl",b).forEach(function(e){e.classList.remove("hl")});
+    (spec.P[id]||[]).forEach(function(e){e.classList.add("hl")});
+    $$(".pbtn",pb).forEach(function(x){x.setAttribute("aria-pressed",x.getAttribute("data-id")===id?"true":"false")});
+    spec.list.forEach(function(it){if(it[0]===id){$("b",card).textContent=it[1];$("span",card).textContent=it[2]}});
+  };
+  spec.list.forEach(function(it){
+    var x=document.createElement("button");x.type="button";x.className="pbtn";x.setAttribute("data-id",it[0]);x.setAttribute("aria-pressed","false");x.textContent=it[1];
+    x.addEventListener("click",function(){sc.select(it[0])});
+    x.addEventListener("mouseenter",function(){if(matchMedia("(hover:hover)").matches)sc.select(it[0])});
+    pb.appendChild(x);
+  });
+  sc.select(spec.list[0][0]);
+  /* drag */
+  var lx=0,ly=0;
+  sc.stage.addEventListener("pointerdown",function(e){sc.drag=true;lx=e.clientX;ly=e.clientY;sc.stage.classList.add("drag");try{sc.stage.setPointerCapture(e.pointerId)}catch(x){}});
+  sc.stage.addEventListener("pointermove",function(e){
+    if(!sc.drag)return;
+    sc.rz+=(e.clientX-lx)*.5;sc.rx=Math.max(8,Math.min(100,sc.rx-(e.clientY-ly)*.4));lx=e.clientX;ly=e.clientY;sc.apply();
+  });
+  function end(){if(!sc.drag)return;sc.drag=false;sc.stage.classList.remove("drag");sc.resume=performance.now()+2500}
+  sc.stage.addEventListener("pointerup",end);sc.stage.addEventListener("pointercancel",end);
+  sc.fit();scenes.push(sc);return sc;
+}
+function loop(t){
+  var dt=Math.min(50,t-lastT);lastT=t;var any=false;
+  scenes.forEach(function(sc){
+    if(!sc.active)return;any=true;
+    if(!sc.drag&&!reduce&&t>sc.resume){sc.rz+=dt*.012;sc.apply()}
+  });
+  loopId=any?requestAnimationFrame(loop):0;
+}
+function ensureLoop(){if(!loopId){lastT=performance.now();loopId=requestAnimationFrame(loop)}}
+addEventListener("resize",function(){scenes.forEach(function(s){if(s.active)s.fit()})});
+
+var hwSlides={};
+$$(".hw").forEach(function(s){hwSlides[s.getAttribute("data-hw")]=s});
+var scArd=Scene(hwSlides.arduino,buildArduino);
+var scPi=Scene(hwSlides.pi,buildPi);
+var scRv=Scene(hwSlides.riscv,buildRisc);
+
+/* blink demos */
+function blinker(btnSel,noteSel,sc,runTxt,onTxt,offTxt){
+  var btn=$(btnSel),note=$(noteSel),timer=0,on=false,orig=note.textContent;
+  function stop(){clearInterval(timer);timer=0;sc.spec.api.setLed(false);btn.classList.remove("on");btn.textContent=runTxt;note.textContent=orig}
+  btn.addEventListener("click",function(){
+    if(timer){stop();return}
+    btn.classList.add("on");btn.textContent="Stop";note.textContent=onTxt;
+    on=true;sc.spec.api.setLed(true);
+    timer=setInterval(function(){on=!on;sc.spec.api.setLed(on)},500);
+  });
+  return stop;
+}
+var stopArd=blinker("#ard-run","#ard-note",scArd,"Upload and run","Running: the LED turns on for 500 ms, then off for 500 ms.");
+var stopPi=blinker("#pi-run","#pi-note",scPi,"Run script","Running: led.toggle() flips the LED on GPIO 17 every half second.");
+scRv.spec.api.explode(0);
+$("#explode").addEventListener("input",function(){scRv.spec.api.explode(this.value/100)});
+
+/* RISC-V instruction encoder */
+var INS={
+  add:{t:"R-type: two source registers and one destination.",f:[["funct7",0,7],["rs2",2,5],["rs1",1,5],["funct3",0,3],["rd",3,5],["opcode",0x33,7]]},
+  addi:{t:"I-type: a 12-bit immediate value is added to rs1.",f:[["imm[11:0]",10,12],["rs1",0,5],["funct3",0,3],["rd",5,5],["opcode",0x13,7]]},
+  lw:{t:"I-type load: reads a word from memory at x2 + 8 into x6.",f:[["imm[11:0]",8,12],["rs1",2,5],["funct3",2,3],["rd",6,5],["opcode",0x03,7]]},
+  sw:{t:"S-type store: writes x6 to memory at x2 + 12.",f:[["imm[11:5]",0,7],["rs2",6,5],["rs1",2,5],["funct3",2,3],["imm[4:0]",12,5],["opcode",0x23,7]]}
+};
+var FC=["#6FDAE4","#8DBEF7","#E3C77E","#7EE0A5","#FF9C86","#D6C2FF"];
+function showIns(k){
+  var I=INS[k],v=0,h="";
+  I.f.forEach(function(f,i){
+    v=v*Math.pow(2,f[2])+f[1];
+    var bits=f[1].toString(2);while(bits.length<f[2])bits="0"+bits;
+    h+='<div class="bf" style="--fc:'+FC[i%FC.length]+';flex:'+f[2]+' 1 '+(f[2]*9+26)+'px"><small>'+esc(f[0])+'</small><code>'+bits+'</code></div>';
+  });
+  var hex=v.toString(16).toUpperCase();while(hex.length<8)hex="0"+hex;
+  $("#rv-bits").innerHTML=h;$("#rv-hex").textContent="0x"+hex;$("#rv-note").textContent=I.t+" The 32 bits above are exactly what the processor reads.";
+}
+$("#rv-ins").addEventListener("change",function(){showIns(this.value)});
+showIns("add");
+
+/* calculator */
+var usd=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+function compact(v){if(v>=1e6)return "$"+(v/1e6).toFixed(v%1e6?1:0)+"M";if(v>=1e3)return "$"+(v/1e3).toFixed(v%1e3?1:0)+"K";return "$"+v}
+function niceMax(v){if(v<=0)return 1;var p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;m=m<=1?1:m<=2?2:m<=5?5:10;return m*p}
+function costCalc(){
+  var seats=+$("#c-seats").value,price=+$("#c-price").value,yrs=+$("#c-years").value,mig=+$("#c-mig").value,sup=+$("#c-sup").value;
+  $("#o-seats").textContent=seats+" people";$("#o-price").textContent="$"+price+" / month";$("#o-years").textContent=yrs+(yrs===1?" year":" years");$("#o-mig").textContent="$"+mig;$("#o-sup").textContent=sup+"% of licence bill";
+  var prop=function(y){return seats*price*12*y},open=function(y){return seats*mig+(sup/100)*prop(y)};
+  var P=prop(yrs),O=open(yrs),diff=P-O;
+  $("#k-prop").textContent=usd.format(P);$("#k-open").textContent=usd.format(O);
+  $("#k-label").textContent=diff>=0?"Open source saves":"Open source costs more";
+  $("#k-save").textContent=usd.format(Math.abs(diff));
+  var be=$("#be");
+  if(sup>=100||price===0){be.textContent="Open source never catches up with these inputs."}
+  else if(mig===0){be.textContent="Open source is cheaper from day one."}
+  else{
+    var months=mig/(price*(1-sup/100));
+    be.textContent=months>yrs*12?"Break-even after about "+Math.ceil(months)+" months, beyond your time horizon.":"Break-even after about "+Math.ceil(months)+" months.";
+  }
+  var W0=600,H=230,l=56,r=16,t=14,bt=30,pw=W0-l-r,ph=H-t-bt;
+  var mx=niceMax(Math.max(P,O)),sx=function(y){return l+(y/yrs)*pw},sy=function(v){return t+ph-(v/mx)*ph};
+  var s="";
+  for(var i=0;i<=4;i++){var v=mx*i/4,y=sy(v);s+='<line class="gl" x1="'+l+'" x2="'+(W0-r)+'" y1="'+y+'" y2="'+y+'"/><text class="ax" x="'+(l-8)+'" y="'+(y+4)+'" text-anchor="end">'+compact(v)+'</text>'}
+  for(var k=0;k<=yrs;k++){s+='<text class="ax" x="'+sx(k)+'" y="'+(H-8)+'" text-anchor="middle">Year '+k+'</text>'}
+  var pp=[],po=[];for(var j=0;j<=yrs;j++){pp.push(sx(j)+","+sy(prop(j)));po.push(sx(j)+","+sy(open(j)))}
+  s+='<polyline class="l-c" points="'+pp.join(" ")+'"/><polyline class="l-o" points="'+po.join(" ")+'"/>';
+  s+='<circle class="d-c" cx="'+sx(yrs)+'" cy="'+sy(P)+'" r="5"/><circle class="d-o" cx="'+sx(yrs)+'" cy="'+sy(O)+'" r="5"/>';
+  $("#chart").innerHTML=s;
+}
+["c-seats","c-price","c-years","c-mig","c-sup"].forEach(function(id){$("#"+id).addEventListener("input",costCalc)});
+costCalc();
+
+/* terminal */
+var tout=$("#tout"),tin=$("#tin"),thist=[],hidx=0;
+var FILES={
+  "README.md":"Open Source Field Guide\nA research project for Introduction of Computer Science and Programming.\nTopics: open source software and hardware, licences, business models,\ncomparison with closed source.",
+  "LICENSE":"MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files, to deal in the software\nwithout restriction, including without limitation the rights to use, copy,\nmodify, merge, publish, distribute, sublicense, and/or sell copies.",
+  "team.txt":"Youssef Nagm El-Din Mahmoud  261050068\nHamza Ahmed Ramadan          261050507\nOmar Mahmoud Radi            261050236\n\nInstructor: Dr. Noha   Teaching assistant: Eng. Hazem"
+};
+function tprint(txt,cls){var d=document.createElement("div");if(cls)d.className=cls;d.textContent=txt;tout.appendChild(d);tout.scrollTop=tout.scrollHeight}
+function trun(raw){
+  var line=raw.trim();tprint("team@oss:~$ "+raw,"d");if(!line)return;
+  var a=line.split(/\s+/),c=a[0];
+  if(c==="help"){tprint("Commands:\n  help              show this list\n  about             what this is\n  team              who made it\n  ls                list files\n  cat <file>        print a file (README.md, LICENSE, team.txt)\n  git clone <url>   copy a project\n  git log           show history\n  licenses          common open source licences\n  hardware          boards in this project\n  echo <text>       print text\n  date              show the date\n  clear             clear the screen","g")}
+  else if(c==="about"){tprint("Open Source Solutions: a presentation for Introduction of Computer Science and Programming. This terminal is simulated for demonstration.")}
+  else if(c==="team"){tprint(FILES["team.txt"])}
+  else if(c==="ls"){tprint("README.md   LICENSE   team.txt   hardware/","c")}
+  else if(c==="cat"){if(!a[1])tprint("usage: cat <file>","e");else if(FILES[a[1]])tprint(FILES[a[1]]);else tprint("cat: "+a[1]+": No such file","e")}
+  else if(c==="git"&&a[1]==="clone"){
+    var repo=(a[2]||"https://github.com/example/project").split("/").pop().replace(/\.git$/,"")||"project";
+    tprint("Cloning into '"+repo+"'...");tprint("remote: Enumerating objects: 128, done.","d");tprint("Receiving objects: 100% (128/128), 41.20 KiB | 2.06 MiB/s, done.","g");tprint("Simulated output. No files were downloaded.","d");
+  }
+  else if(c==="git"&&a[1]==="log"){tprint("a3f9c21 Add RISC-V instruction encoder\n7be04d8 Add Arduino and Raspberry Pi 3D models\nc19e7a5 Write the licence explorer\n5d2b8f0 Initial commit","c")}
+  else if(c==="git"){tprint("Try: git clone <url>  or  git log","e")}
+  else if(c==="licenses"||c==="licences"){tprint("MIT         permissive\nApache-2.0  permissive, patent grant\nGPL-3.0     copyleft\nAGPL-3.0    copyleft, covers network use")}
+  else if(c==="hardware"){tprint("arduino      open hardware design\nraspberrypi  runs open source software, proprietary chip\nriscv        open instruction set standard","c")}
+  else if(c==="echo"){tprint(a.slice(1).join(" "))}
+  else if(c==="date"){tprint(new Date().toString())}
+  else if(c==="clear"){tout.innerHTML=""}
+  else{tprint("command not found: "+c+". Type help.","e")}
+}
+tin.addEventListener("keydown",function(e){
+  if(e.key==="Enter"){var v=tin.value;if(v.trim()){thist.push(v);hidx=thist.length}trun(v);tin.value="";e.stopPropagation()}
+  else if(e.key==="ArrowUp"){e.preventDefault();if(hidx>0){hidx--;tin.value=thist[hidx]}}
+  else if(e.key==="ArrowDown"){e.preventDefault();if(hidx<thist.length-1){hidx++;tin.value=thist[hidx]}else{hidx=thist.length;tin.value=""}}
+});
+["help","team","ls","cat README.md","git clone https://github.com/example/project","git log","hardware","clear"].forEach(function(c){
+  var b=document.createElement("button");b.type="button";b.className="tc";b.textContent=c;
+  b.addEventListener("click",function(){trun(c)});$("#tcmds").appendChild(b);
+});
+tprint("Welcome. Type help to see what you can do.","d");
+
+/* title network */
+var net=(function(){
+  var c=$("#net"),ctx=c.getContext("2d"),w=0,h=0,pts=[],raf=0,on=false,mouse={x:0,y:0,a:false};
+  function size(){
+    var r=c.parentNode.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+    w=r.width;h=r.height;c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+    var cnt=Math.max(26,Math.min(70,Math.round(w*h/15000)));pts=[];
+    for(var i=0;i<cnt;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:1.4+Math.random()*1.8,a:Math.random()<.2});
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(var i=0;i<pts.length;i++){for(var j=i+1;j<pts.length;j++){
+      var dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<150){ctx.strokeStyle="rgba(255,255,255,"+((1-d/150)*.28).toFixed(3)+")";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke()}
+    }}
+    if(mouse.a){pts.forEach(function(p){
+      var dx=p.x-mouse.x,dy=p.y-mouse.y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<190){ctx.strokeStyle="rgba(216,185,110,"+((1-d/190)*.7).toFixed(3)+")";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mouse.x,mouse.y);ctx.stroke()}
+    });ctx.fillStyle="rgba(216,185,110,.95)";ctx.beginPath();ctx.arc(mouse.x,mouse.y,4,0,6.2832);ctx.fill()}
+    pts.forEach(function(p){ctx.fillStyle=p.a?"rgba(111,218,228,.95)":"rgba(255,255,255,.6)";ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.2832);ctx.fill()});
+  }
+  function tick(){pts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1});draw();raf=requestAnimationFrame(tick)}
+  var sec=c.parentNode;
+  sec.addEventListener("pointermove",function(e){var r=c.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;mouse.a=true});
+  sec.addEventListener("pointerleave",function(){mouse.a=false});
+  return{start:function(){if(on)return;on=true;size();if(reduce)draw();else tick()},stop:function(){on=false;cancelAnimationFrame(raf)},resize:function(){if(on){size();if(reduce)draw()}}};
+})();
+addEventListener("resize",function(){net.resize()});
+
+/* navigation */
+function go(i,fromHash){
+  i=Math.max(0,Math.min(n-1,i));
+  if(started&&i===cur)return;
+  var prevIdx=cur;cur=i;started=true;
+  slides.forEach(function(s,k){
+    s.classList.toggle("active",k===i);s.classList.toggle("before",k<i);
+    s.setAttribute("aria-hidden",k===i?"false":"true");
+    try{s.inert=k!==i}catch(e){}
+  });
+  slides[i].scrollTop=0;
+  $$(".dot",dots).forEach(function(d,k){if(k===i)d.setAttribute("aria-current","true");else d.removeAttribute("aria-current")});
+  $$(".ov-card",ovGrid).forEach(function(d,k){if(k===i)d.setAttribute("aria-current","true");else d.removeAttribute("aria-current")});
+  $("#count").textContent=(i+1)+" / "+n;
+  $("#prog").style.transform="scaleX("+((i+1)/n)+")";
+  $("#prev").disabled=i===0;$("#next").disabled=i===n-1;
+  if(i===titleIdx)net.start();else net.stop();
+  scenes.forEach(function(sc){var a=slides[i]===sc.slide;if(a&&!sc.active){sc.active=true;setTimeout(sc.fit,60)}else if(!a){sc.active=false}});
+  ensureLoop();
+  if(slides[i]!==hwSlides.arduino)stopArd();
+  if(slides[i]!==hwSlides.pi)stopPi();
+  if(slides[i]===git.closest(".slide")){git.classList.remove("run");setTimeout(function(){git.classList.add("run")},450)}
+  if(prevIdx!==i||!fromHash)runCounts(slides[i]);
+  if(!fromHash){try{history.replaceState(null,"","#slide-"+(i+1))}catch(e){}}
+}
+function fromHash(){var m=/^#slide-(\d+)$/.exec(location.hash||"");return m?Math.max(0,Math.min(n-1,parseInt(m[1],10)-1)):0}
+$("#prev").addEventListener("click",function(){go(cur-1)});
+$("#next").addEventListener("click",function(){go(cur+1)});
+$$("[data-next]").forEach(function(b){b.addEventListener("click",function(){go(cur+1)})});
+$$("[data-go]").forEach(function(b){b.addEventListener("click",function(){go(parseInt(b.getAttribute("data-go"),10)-1)})});
+addEventListener("hashchange",function(){go(fromHash(),true)});
+
+/* overview, laser, timer, fullscreen */
+var ov=$("#ov"),lastFocus=null;
+function openOv(){lastFocus=document.activeElement;ov.hidden=false;var c=$$(".ov-card",ovGrid)[cur];if(c)c.focus()}
+function closeOv(){if(ov.hidden)return;ov.hidden=true;if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}
+$("#ovbtn").addEventListener("click",function(){ov.hidden?openOv():closeOv()});
+$("#ov-close").addEventListener("click",closeOv);
+var laserOn=false,laser=$("#laser");
+function setLaser(v){laserOn=v;document.body.classList.toggle("laser",v);$("#laserbtn").setAttribute("aria-pressed",v?"true":"false");if(!v)laser.hidden=true}
+$("#laserbtn").addEventListener("click",function(){setLaser(!laserOn)});
+document.addEventListener("pointermove",function(e){if(!laserOn)return;laser.hidden=false;laser.style.transform="translate("+e.clientX+"px,"+e.clientY+"px)"});
+document.addEventListener("pointerleave",function(){laser.hidden=true});
+var t0=Date.now(),timerEl=$("#timer"),timerTick=0;
+function fmt(){var s=Math.floor((Date.now()-t0)/1000),m=Math.floor(s/60);s%=60;return (m<10?"0":"")+m+":"+(s<10?"0":"")+s}
+function toggleTimer(){
+  if(timerEl.hidden){timerEl.hidden=false;timerEl.textContent=fmt();timerTick=setInterval(function(){timerEl.textContent=fmt()},1000)}
+  else{timerEl.hidden=true;clearInterval(timerTick)}
+}
+timerEl.addEventListener("click",function(){t0=Date.now();timerEl.textContent="00:00"});
+function toggleFs(){
+  try{if(document.fullscreenElement){document.exitFullscreen()}else if(root.requestFullscreen){var p=root.requestFullscreen();if(p&&p.catch)p.catch(function(){})}}catch(e){}
+}
+var fs=$("#fs");if(!document.fullscreenEnabled)fs.hidden=true;
+fs.addEventListener("click",toggleFs);
+
+/* keyboard + swipe */
+document.addEventListener("keydown",function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  var tag=(e.target&&e.target.tagName)||"";
+  var typing=tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA";
+  if(e.key==="Escape"){if(!ov.hidden){closeOv();return}if(typing)e.target.blur();return}
+  if(typing)return;
+  if(!ov.hidden){if(e.key==="g"||e.key==="G"||e.key==="?"){closeOv()}return}
+  if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();go(cur+1)}
+  else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(cur-1)}
+  else if(e.key==="Home"){e.preventDefault();go(0)}
+  else if(e.key==="End"){e.preventDefault();go(n-1)}
+  else if(e.key===" "&&tag!=="BUTTON"&&tag!=="A"){e.preventDefault();go(cur+(e.shiftKey?-1:1))}
+  else if(e.key==="f"||e.key==="F"){toggleFs()}
+  else if(e.key==="g"||e.key==="G"||e.key==="?"){openOv()}
+  else if(e.key==="l"||e.key==="L"){setLaser(!laserOn)}
+  else if(e.key==="t"||e.key==="T"){toggleTimer()}
+});
+var tx=0,ty=0,tOk=false;
+document.addEventListener("touchstart",function(e){
+  tOk=!(e.target.closest&&e.target.closest("[data-noswipe],input,select,textarea,#ov"));
+  var t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;
+},{passive:true});
+document.addEventListener("touchend",function(e){
+  if(!tOk)return;var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6){go(cur+(dx<0?1:-1))}
+},{passive:true});
+
+go(fromHash(),true);
+})();
+</script>
+</body></html>
